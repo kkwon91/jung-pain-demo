@@ -210,4 +210,9 @@
       var k = a.getAttribute('data-track'); if (k === 'tel' || k === 'map') { s[day][k]++; put(); }
     });
   }
+
+  // 홈 자주 묻는 질문: PC 는 모두 펼침, 휴대폰은 첫 질문만 펼침(문구 기준)
+  if (window.matchMedia && window.matchMedia('(max-width: 767px)').matches) {
+    Array.prototype.forEach.call(document.querySelectorAll('.hfaq details'), function (d, i) { if (i > 0) d.open = false; });
+  }
 })();

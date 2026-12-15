@@ -44,13 +44,13 @@ html:lang(ja) body, html:lang(zh) body { word-break: normal; line-break: strict;
 /* 확인 필요 표시 — 칩(값이 없는 곳)과 점선 밑줄(값은 있으나 확인 전) */
 .pending {
   display: inline-block; vertical-align: 0.1em; font-size: 12.5px; line-height: 1.35; font-weight: 500; letter-spacing: 0;
-  color: #4A535E; background: #fff; border: 1px dashed #97A0AB; border-radius: var(--r); padding: 1px 6px; max-width: 100%;
+  color: #B42318; background: #fff; border: 1px solid #D92D20; border-radius: var(--r); padding: 1px 6px; max-width: 100%;
 }
-.pending[data-n]::after { content: attr(data-n); margin-left: 6px; padding-left: 6px; border-left: 1px solid #C5CBD2; font-weight: 700; font-variant-numeric: tabular-nums; }
+.pending[data-n]::after { content: attr(data-n); margin-left: 6px; padding-left: 6px; border-left: 1px solid #F1A9A3; font-weight: 700; font-variant-numeric: tabular-nums; }
 .pending[role="button"] { cursor: pointer; }
-.pending[role="button"]:hover { border-color: var(--ink); color: var(--ink); }
-.pending-val { text-decoration: underline dotted #8A939E; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
-.pending-val[data-n]::after { content: "\2060" attr(data-n); font-size: 12px; font-weight: 700; color: #6B7480; margin-left: 2px; vertical-align: 0.45em; line-height: 0; }
+.pending[role="button"]:hover { border-color: #912018; color: #912018; }
+.pending-val { text-decoration: underline dotted #D92D20; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+.pending-val[data-n]::after { content: "\2060" attr(data-n); font-size: 12px; font-weight: 700; color: #B42318; margin-left: 2px; vertical-align: 0.45em; line-height: 0; }
 /* 칩을 누르면 펼치는 할 일 한 문장 */
 .askpop { position: absolute; z-index: 60; display: grid; grid-template-columns: auto 1fr; gap: 8px; background: #fff; border: 1px solid var(--ink); border-radius: var(--r); padding: 10px 12px; font-size: 14.5px; line-height: 1.55; color: var(--ink); word-break: keep-all; }
 .askpop b { font-variant-numeric: tabular-nums; }
@@ -74,7 +74,7 @@ html:lang(ja) body, html:lang(zh) body { word-break: normal; line-break: strict;
 .pv { background: var(--soft); border-bottom: 1px solid var(--line); font-size: 13.5px; color: var(--sub); }
 .pv .wrap { padding-top: 6px; padding-bottom: 6px; }
 .pv a { color: var(--ink); font-weight: 600; }
-.pv__chip { vertical-align: 0; }
+.pv__chip { vertical-align: 0; color: #B42318; border: 1px solid #D92D20; border-radius: 4px; padding: 0 5px; font-weight: 600; background: #fff; }
 
 /* 맨 위 한 줄: 진료시간·휴진·전화·역 */
 .topline { border-bottom: 1px solid var(--line); font-size: 14.5px; background: #fff; }
@@ -206,6 +206,7 @@ figcaption { font-size: 14px; color: var(--sub); margin-top: 8px; }
 .doc-home__grid { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 56px; align-items: start; }
 .doc-home__card .doc-name { text-align: left; margin-top: 0; font-size: 30px; padding-top: 12px; border-top: 2px solid var(--ink); }
 .doc-home__card .cred { text-align: left; margin-top: 6px; }
+.doc-since { margin-top: 10px; font-size: 16px; color: var(--sub); }
 .doc-home__photo img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 70% 30%; border-radius: var(--r); }
 .doc-name { text-align: center; font-size: 27px; font-weight: 800; letter-spacing: -0.03em; margin-top: 16px; }
 .doc-name small { font-size: 16px; font-weight: 600; color: var(--sub); margin-left: 6px; }
@@ -251,8 +252,9 @@ figcaption { font-size: 14px; color: var(--sub); margin-top: 8px; }
 .facts__item.is-who .facts__val { color: var(--accent); }
 
 /* P04 아픈 곳·진료 사진 줄 */
-.pains { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 2px solid var(--ink); margin-bottom: 40px; }
+.pains { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 2px solid var(--ink); margin-bottom: 40px; }
 .pains li + li { border-left: 1px solid var(--line); }
+.pains li:nth-child(3n+1) { border-left: 0; }
 .pains a { display: block; padding: 18px 18px 20px; text-decoration: none; border-bottom: 1px solid var(--line); }
 .pains a:hover b { color: var(--accent); }
 .pains b { display: block; font-size: 22px; font-weight: 800; }
@@ -336,6 +338,19 @@ figcaption { font-size: 14px; color: var(--sub); margin-top: 8px; }
 .faq__item { padding: 22px 0; border-bottom: 1px solid var(--line); }
 .faq__item:first-child { border-top: 2px solid var(--ink); }
 .faq__item h3 { margin: 0 0 8px; font-size: 19px; }
+/* 홈 자주 묻는 질문 — 펼침 목록(질문은 휴대폰 한 줄) */
+.hfaq { border-top: 2px solid var(--ink); margin-bottom: 28px; }
+.hfaq__item { border-bottom: 1px solid var(--line); }
+.hfaq__item summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; gap: 12px; padding: 18px 0; font-size: 18px; font-weight: 700; }
+.hfaq__item summary::-webkit-details-marker { display: none; }
+.hfaq summary, .faq__item h3 { text-wrap: balance; }
+.doc-home__sum { font-size: 17px; line-height: 1.7; margin-bottom: 20px; }
+.board__note { margin-top: 6px; font-size: 15px; color: var(--sub); }
+.board__list > div > .board__note { grid-column: -2 / -1; margin-top: 0; }
+.hfaq__item summary::after { content: "+"; flex: none; font-weight: 400; color: var(--sub); }
+.hfaq__item[open] summary::after { content: "\2212"; }
+.hfaq__a { padding: 0 0 20px; }
+.hfaq__a p + p { margin-top: 8px; }
 .faq__more { margin-top: 8px; font-size: 15.5px; font-weight: 600; }
 
 /* 문의 */
@@ -397,6 +412,7 @@ body.is-edit [data-edit].is-changed { outline-color: var(--accent); }
 
 @media (max-width: 767px) {
   :root { --gut: 20px; }
+  br.pc { display: none; }
   /* 비급여 표: 휴대폰에서는 줄마다 쌓기(옆으로 밀어 보는 표 대신) — 금액은 오른쪽 */
   .np { min-width: 0; }
   .np thead { display: none; }
@@ -446,7 +462,9 @@ body.is-edit [data-edit].is-changed { outline-color: var(--accent); }
   .facts__val { font-size: 26px; }
   .facts__label { font-size: 14.5px; }
   .pains { grid-template-columns: 1fr 1fr; }
-  .pains li:nth-child(3) { border-left: 0; }
+  .pains li:nth-child(n) { border-left: 1px solid var(--line); }
+  .pains li:nth-child(odd) { border-left: 0; }
+  .hfaq__item summary { font-size: 16.5px; padding: 15px 0; }
   .pains b { font-size: 19px; }
   .pains a > span { font-size: 14.5px; }
   .pains a { padding: 14px 12px 16px; }
