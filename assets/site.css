@@ -199,7 +199,7 @@ figcaption { font-size: 14px; color: var(--sub); margin-top: 8px; }
 .hero__tel { font-size: 30px; font-weight: 800; letter-spacing: -0.02em; text-decoration: none; font-variant-numeric: tabular-nums; line-height: 1.2; }
 .hero__addr { font-size: 15.5px; color: var(--sub); margin-top: 8px; }
 .hero__photo { max-width: 460px; justify-self: end; width: 100%; }
-.hero__photo img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: var(--r); }
+.hero__photo img { width: 100%; height: auto; border-radius: var(--r); } /* 원장 사진은 자르지 않고 통째로(R-JMT-I-002) */
 .hero__photo figcaption { text-align: center; }
 
 /* P08 원장(홈) */
@@ -236,7 +236,7 @@ figcaption { font-size: 14px; color: var(--sub); margin-top: 8px; }
 /* 원장 쪽 */
 .doc-top { padding: 20px 0 64px; }
 .doc-top__grid { display: grid; grid-template-columns: 420px minmax(0, 1fr); gap: 64px; align-items: center; }
-.doc-top__photo img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: var(--r); }
+.doc-top__photo img { width: 100%; height: auto; border-radius: var(--r); }
 .doc-top__h1 { font-size: 44px; font-weight: 800; letter-spacing: -0.04em; margin-bottom: 8px; }
 .doc-top__h1 small { font-size: 20px; color: var(--sub); font-weight: 600; margin-left: 8px; }
 .doc-top__quote { margin-top: 24px; padding-top: 18px; border-top: 2px solid var(--ink); font-size: 19px; font-weight: 600; }
