@@ -23,9 +23,9 @@
 
   // 미리 만든 예시 초안(데모는 AI 를 부르지 않음 — 운영판은 구독 도구로 만들고 원장이 승인)
   var DRAFTS = [
-    { id: 'd1', q: '대상포진이 나은 뒤에도 신경통이 남으면 진료하나요?', a: '대상포진이 나은 뒤 남은 신경통도 진찰합니다. 아픈 자리와 기간을 진찰한 뒤 상태에 따라 신경차단술 같은 치료를 정합니다. 나아지는 정도는 사람마다 다를 수 있습니다.', basis: '병원 벽 안내판 · 진료 여부 원장 확인 전', unconfirmed: '대상포진 후 신경통' },
+    { id: 'd1', q: '대상포진이 나은 뒤에도 신경통이 남으면 진료하나요?', a: '대상포진이 나은 뒤 남은 신경통도 진찰합니다. 아픈 자리와 기간을 진찰한 뒤 상태에 따라 신경차단술 같은 치료를 정합니다. 나아지는 정도는 사람마다 다를 수 있습니다.', basis: '병원 벽 안내판 · 진료 여부 원장님 확인 전', unconfirmed: '대상포진 후 신경통' },
     { id: 'd2', q: '오십견 주사는 몇 번 맞나요?', a: '오십견은 초음파로 어깨를 보고 주사합니다. 대부분 한 번에 좋아지고 부작용 없는 주사입니다.', basis: '어깨 통증 쪽 · 금칙어 예시', fix: '오십견은 초음파로 어깨를 보고 주사합니다. 횟수는 진찰 후 상태에 따라 정하며, 드물게 부작용이 있을 수 있습니다.' },
-    { id: 'd3', q: '삼차신경통은 어떤 치료를 하나요?', a: '얼굴 한쪽이 찌르듯 아픈 삼차신경통도 진찰합니다. 진찰 뒤 약물과 신경차단술 가운데 치료를 정하고, 치료 방법과 비용은 진찰 후 먼저 설명합니다.', basis: '병원 벽 안내판 · 진료 여부 원장 확인 전', unconfirmed: '삼차신경통' }
+    { id: 'd3', q: '삼차신경통은 어떤 치료를 하나요?', a: '얼굴 한쪽이 찌르듯 아픈 삼차신경통도 진찰합니다. 진찰 뒤 약물과 신경차단술 가운데 치료를 정하고, 치료 방법과 비용은 진찰 후 먼저 설명합니다.', basis: '병원 벽 안내판 · 진료 여부 원장님 확인 전', unconfirmed: '삼차신경통' }
   ];
 
   function load() { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } }
@@ -207,8 +207,8 @@
 
   // ── 진료 글 초안 → 원장 승인
   function chkHtml(c, x, conf) {
-    if (c.ok && !conf) return '<p class="bad">아직 게시할 수 없습니다 — ' + esc(x.unconfirmed) + '을(를) 지금 진료하는지 원장 확인이 먼저입니다. 아래 칸에 표시해 주세요.</p>';
-    return c.ok ? '<p class="ok">점검 통과 — 금칙어 없음, 개인정보 없음' + (x && x.unconfirmed ? ', 진료 여부 원장 확인함' : '') + '</p>' :
+    if (c.ok && !conf) return '<p class="bad">아직 게시할 수 없습니다 — ' + esc(x.unconfirmed) + '을(를) 지금 진료하는지 원장님 확인이 먼저입니다. 아래 칸에 표시해 주세요.</p>';
+    return c.ok ? '<p class="ok">점검 통과 — 금칙어 없음, 개인정보 없음' + (x && x.unconfirmed ? ', 진료 여부 원장님 확인함' : '') + '</p>' :
       '<p class="bad">게시할 수 없습니다 — ' + c.hits.map(function (h) { return '‘' + esc(h[0]) + '’'; }).join(', ') + (c.pii ? (c.hits.length ? ' · ' : '') + '전화번호·이메일로 보이는 글자' : '') + '</p>';
   }
   function draftsView() {
@@ -220,7 +220,7 @@
       return '<article class="a-draft" data-id="' + x.id + '"><p class="mute">미리 만든 예시 초안 · 근거: ' + esc(x.basis) + '</p>' +
         '<h3>' + esc(x.q) + '</h3><textarea rows="4" maxlength="600">' + esc(text) + '</textarea>' +
         '<div data-chk>' + chkHtml(c, x, conf) + '</div>' + (x.fix ? '<button type="button" class="a-btn a-btn--line" data-fix' + (c.ok ? ' hidden' : '') + '>추천 문장으로 바꾸기</button>' : '') +
-        (x.unconfirmed ? '<label class="a-check"><input type="checkbox" data-conf' + (p.confirmed ? ' checked' : '') + '> ' + esc(x.unconfirmed) + '을(를) 지금 진료하고 있습니다(원장 확인)</label>' : '') +
+        (x.unconfirmed ? '<label class="a-check"><input type="checkbox" data-conf' + (p.confirmed ? ' checked' : '') + '> ' + esc(x.unconfirmed) + '을(를) 지금 진료하고 있습니다(원장님 확인)</label>' : '') +
         '<p class="a-row"><button type="button" class="a-btn" data-ok' + (c.ok && conf && p.status !== 'published' ? '' : ' disabled') + '>승인하고 게시</button> <button type="button" class="a-btn a-btn--line" data-no>보류</button> ' + st + '</p></article>';
     }).join('');
     shell('drafts', '<h1>진료 글 초안 승인</h1><p class="a-lead">환자들이 묻는 질문으로 진료 글 초안을 만들어 두면, 원장님이 읽고 고친 뒤 승인한 것만 ‘자주 묻는 질문’에 올라갑니다. 진료비·부작용·원장 소견은 초안을 만들지 않고 원장님이 직접 씁니다.</p>' + cards +
@@ -239,7 +239,7 @@
       if (cf) cf.addEventListener('change', function () {
         var dd = load(); dd.posts = dd.posts || []; var p = dd.posts.find(function (pp) { return pp.id === id; });
         if (!p) { p = { id: id, q: x.q }; dd.posts.push(p); }
-        p.confirmed = cf.checked; log(dd, '진료 여부 원장 확인 ' + (cf.checked ? '표시' : '지움') + ' · ' + x.unconfirmed, 'post', null, cf.checked); save(dd); recheck();
+        p.confirmed = cf.checked; log(dd, '진료 여부 원장님 확인 ' + (cf.checked ? '표시' : '지움') + ' · ' + x.unconfirmed, 'post', null, cf.checked); save(dd); recheck();
       });
       var fx = card.querySelector('[data-fix]'); if (fx) fx.onclick = function () { ta.value = x.fix; ta.dispatchEvent(new Event('input')); var dd = load(); dd.posts = dd.posts || []; var p = dd.posts.find(function (pp) { return pp.id === id; }); if (!p) { p = { id: id, q: x.q }; dd.posts.push(p); } p.a = x.fix; save(dd); draftsView(); };
       card.querySelector('[data-ok]').onclick = function () {
