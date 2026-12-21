@@ -159,6 +159,7 @@ main { display: block; }
 /* 사진 + 글 나란히 */
 .split { display: grid; grid-template-columns: 5fr 7fr; gap: 56px; align-items: start; }
 .split--rev { grid-template-columns: 7fr 5fr; }
+.split--even { grid-template-columns: 1fr 1fr; }  /* 오시는 길: 건물 바깥 사진(4:3)을 크게 */
 .split--rev .split__photo { order: 2; }
 .split__photo img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--r); background: var(--soft); }
 .split__photo img.is-wide { aspect-ratio: 4 / 3; }
@@ -166,6 +167,7 @@ main { display: block; }
 .split__photo--narrow img { aspect-ratio: auto; object-fit: contain; max-height: 480px; width: auto; }  /* 세로 간판(400×1170)이 글보다 훨씬 길어지지 않게 */
 .split__photo--small { max-width: 360px; justify-self: end; }
 .split__photo--small img { aspect-ratio: 4 / 3; }
+figure.split__photo.split__photo--whole img { aspect-ratio: auto; height: auto; object-fit: contain; }  /* 건물 바깥 사진은 어느 폭에서도 자르지 않고 통째로 */
 figcaption { font-size: 14px; color: var(--sub); margin-top: 8px; }
 .split__text > p + p { margin-top: 14px; }
 
