@@ -286,8 +286,8 @@ figcaption { font-size: 14px; color: var(--sub); margin-top: 8px; }
 .visit__note { color: var(--sub); margin-top: 4px; }
 .visit__addr { font-weight: 600; }
 .visit__sub { color: var(--sub); font-size: 15.5px; margin-top: 6px; }
-.visit__side { display: grid; grid-template-columns: 150px 1fr; gap: 24px; align-items: end; }
-.visit__sign img { width: 150px; border-radius: var(--r); }
+.visit__side { display: grid; grid-template-columns: 1fr; gap: 16px; align-items: start; }
+.visit__sign img { width: 100%; height: auto; border-radius: var(--r); }  /* 건물 바깥 사진(4:3) 통째로 */
 .copy { font: inherit; font-size: 14px; font-weight: 600; background: #fff; border: 1px solid var(--line2); border-radius: var(--r); padding: 3px 10px; margin-left: 6px; cursor: pointer; }
 .maplinks { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .maplinks a { text-decoration: none; font-size: 15px; font-weight: 600; border: 1px solid var(--line2); border-radius: var(--r); padding: 8px 14px; }
@@ -487,8 +487,6 @@ body.is-edit [data-edit].is-changed { outline-color: var(--accent); }
   .linklist a > span, .linklist li > div > span { grid-column: 1; grid-row: 2; font-size: 15px; }
   .linklist a::after { grid-row: 1 / span 2; grid-column: 2; align-self: center; }
   .visit__tel { font-size: 29px; }
-  .visit__side { grid-template-columns: 110px 1fr; }
-  .visit__sign img { width: 110px; }
   .hours > div { grid-template-columns: 92px 1fr; }
   .kv > div { grid-template-columns: 74px 1fr; }
   .board__list > div { grid-template-columns: 1fr; gap: 2px; }
