@@ -187,10 +187,10 @@ figcaption { font-size: 14px; color: var(--sub); margin-top: 8px; }
 /* P01 좁은 사진판 첫 화면 */
 .hero { padding: 48px 0 72px; }
 .hero__grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 64px; align-items: center; }
-.hero__name { font-size: 46px; line-height: 1.22; letter-spacing: -0.045em; font-weight: 800; }
-.hero__area { display: block; font-size: 19px; letter-spacing: -0.01em; font-weight: 600; color: var(--accent); margin-bottom: 10px; }
-.hero__slogan { font-size: 20px; font-weight: 600; margin-top: 18px; padding-top: 18px; border-top: 2px solid var(--ink); max-width: 560px; }
-.hero__lead { font-size: 18px; line-height: 1.8; margin-top: 16px; color: #262B31; max-width: 620px; }
+.hero__name { font-size: 21px; line-height: 1.4; letter-spacing: -0.02em; font-weight: 800; }  /* 병원 이름은 검색용 제목(h1)으로 두고, 큰 글씨는 대표 문구 */
+.hero__area { font-weight: 700; color: var(--accent); }
+.hero__slogan { font-size: 44px; line-height: 1.3; letter-spacing: -0.04em; font-weight: 800; margin-top: 14px; }
+.hero__lead { font-size: 18px; line-height: 1.8; margin-top: 24px; padding-top: 22px; border-top: 2px solid var(--ink); color: #262B31; max-width: 620px; }
 .hero__info { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin-top: 34px; border-top: 1px solid var(--line2); border-bottom: 1px solid var(--line2); }
 .hero__info > div { padding: 18px 20px 20px 0; }
 .hero__info > div + div { padding-left: 22px; border-left: 1px solid var(--line); }
@@ -443,9 +443,8 @@ body.is-edit [data-edit].is-changed { outline-color: var(--accent); }
   .phead h1 { font-size: 28px; }
   .lead { font-size: 17px; }
   .hero { padding: 28px 0 44px; }
-  .hero__name { font-size: 32px; }
-  .hero__area { font-size: 16px; margin-bottom: 6px; }
-  .hero__slogan { font-size: 17px; }
+  .hero__name { font-size: 17px; }
+  .hero__slogan { font-size: 28px; margin-top: 10px; }
   .hero__lead { font-size: 16.5px; }
   .hero__info { grid-template-columns: 1fr; }
   .hero__info > div { padding: 14px 0; }
