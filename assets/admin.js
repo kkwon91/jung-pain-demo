@@ -340,7 +340,7 @@
       ['방문', num(V), chg(V, Vp, '명')],
       ['상담 접수', num(sum(cur, 'lead')), chg(sum(cur, 'lead'), sum(prev, 'lead'))],
       ['전화 누름', num(sum(cur, 'tel')), chg(sum(cur, 'tel'), sum(prev, 'tel'), '번')],
-      ['AI 답에 병원 이름', askN ? Math.round(nameN / askN * 100) + '%' : MIS, askN ? askN + '번 물어 ' + nameN + '번 · ' + chg(nameN, nameP, '번') : '']
+      ['AI 답에 병원 이름', askN ? Math.round(nameN / askN * 100) + '%' : MIS, askN ? chg(nameN, nameP, '번') : '', askN ? askN + '번 물어 ' + nameN + '번 나옴<br>' : '']
     ];
     // 날짜별 추이(30일): 방문 실선 · 전화 누름 점선. 미측정 날은 건너뜀
     var vals = days.filter(function (x) { return x.view != null; });
@@ -360,7 +360,7 @@
     shell('monitor', '<div class="a-monwrap"><h1>모니터</h1>' +
       '<p class="a-lead">홈페이지에 들어온 사람, 상담·전화, AI 답과 검색에 병원이 나오는지를 한 화면에서 봅니다. 지난주와 견줘 늘었는지 줄었는지도 같이 보입니다.</p>' +
       '<p class="a-row"><label class="a-check"><input type="checkbox" id="real"' + (real ? ' checked' : '') + '> 실제 기록만 보기</label>' + (real ? ' <span class="mute">이 브라우저에서 센 방문·누름과 문의 접수함만 씁니다. 미측정 칸은 홈페이지를 공개한 다음 날 새벽부터 채워집니다. AI 답은 재는 날에 채웁니다.</span>' : ' <span class="ex">예시 데이터</span> <span class="mute">공개 전 시안이라 숫자는 예시입니다.</span>') + '</p>' +
-      '<div class="a-kpi">' + kpi.map(function (k) { return '<div><span>' + k[0] + ' · 최근 7일' + EX + '</span><b>' + k[1] + '</b><small>' + (k[2] ? '지난주 대비 ' + k[2] : '지난주 대비 ' + MIS) + '</small></div>'; }).join('') + '</div>' +
+      '<div class="a-kpi">' + kpi.map(function (k) { return '<div><span>' + k[0] + ' · 최근 7일' + EX + '</span><b>' + k[1] + '</b><small>' + (k[3] || '') + '지난주 대비 ' + (k[2] || MIS) + '</small></div>'; }).join('') + '</div>' +
       '<h2>방문·들어온 경로' + EX + '</h2>' + svg + legend +
       '<div class="a-tablewrap"><table class="a-table a-mon">' + head('들어온 경로') + '<tbody>' + SRC.map(function (x) { return row(x[1], sum(cur, x[0]), sum(prev, x[0]), '명'); }).join('') + row('<b>합계</b>', V, Vp, '명') + '</tbody></table></div>' +
       '<h2>글·쪽 조회' + EX + '</h2>' +
