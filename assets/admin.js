@@ -60,15 +60,15 @@
       e.preventDefault();
       var f = e.target;
       sha256(f.id.value.trim() + ':' + f.pw.value).then(function (h) {
-        if (h === SEED.auth) { sessionStorage.setItem(SESSION, '1'); render('inbox'); }
+        if (h === SEED.auth) { sessionStorage.setItem(SESSION, '1'); render(location.hash.slice(1) || 'inbox'); }
         else f.querySelector('.a-err').textContent = '아이디 또는 비밀번호가 맞지 않습니다.';
       });
     });
   }
 
   var MENU = [
-    ['inbox', '문의 접수함'], ['hours', '진료시간'], ['closure', '임시 휴진 공지'], ['edit', '문구 수정'],
-    ['bio', '원장 약력'], ['drafts', '진료 글 초안 승인'], ['nonpay', '비급여 표'], ['stats', '방문·전화 누름'], ['log', '변경 기록']
+    ['inbox', '문의 접수함'], ['monitor', '모니터'], ['hours', '진료시간'], ['closure', '임시 휴진 공지'], ['edit', '문구 수정'],
+    ['bio', '원장 약력'], ['drafts', '진료 글 초안 승인'], ['nonpay', '비급여 표'], ['log', '변경 기록']
   ];
   function todo(d) {
     var keys = SEED.hourRows.map(function (r) { return r.key; });
@@ -224,7 +224,7 @@
         '<p class="a-row"><button type="button" class="a-btn" data-ok' + (c.ok && conf && p.status !== 'published' ? '' : ' disabled') + '>승인하고 게시</button> <button type="button" class="a-btn a-btn--line" data-no>보류</button> ' + st + '</p></article>';
     }).join('');
     shell('drafts', '<h1>진료 글 초안 승인</h1><p class="a-lead">환자들이 묻는 질문으로 진료 글 초안을 만들어 두면, 원장님이 읽고 고친 뒤 승인한 것만 ‘자주 묻는 질문’에 올라갑니다. 진료비·부작용·원장 소견은 초안을 만들지 않고 원장님이 직접 씁니다.</p>' + cards +
-      '<p class="a-note">데모에서는 미리 만든 초안을 보여 줍니다. 운영판에서는 병원 계정의 구독 도구로 초안을 만들고, 회사 비용이 드는 AI 호출은 쓰지 않습니다.</p>');
+      '<p class="a-note">지금 시안에서는 미리 만든 초안을 보여 줍니다. 공개한 뒤에는 새 초안이 이 화면에 올라오고, 원장님이 승인한 글만 홈페이지에 실립니다.</p>');
     app.querySelectorAll('.a-draft').forEach(function (card) {
       var id = card.getAttribute('data-id'); var x = DRAFTS.find(function (z) { return z.id === id; });
       var ta = card.querySelector('textarea');
@@ -275,42 +275,122 @@
     };
   }
 
-  // ── 방문·전화 누름(예시 ↔ 실제 기록)
+  // ── 모니터: 최근 7일·그 전 7일·변화, 날짜별 추이(30일). 시안은 예시 숫자에 '예시' 표시.
+  //    '실제 기록만 보기'는 이 브라우저에서 센 것과 문의 접수함만 쓰고, 세기 전 날·못 잰 칸은 0 이 아니라 '미측정'.
+  //    공개한 뒤에는 매일 밤 모은 표만 읽는다(화면에서 바깥 서비스를 부르지 않음).
   function rng(seed) { return function () { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; }; }
-  function statsView() {
-    var real = statsView.real;
-    var days = [], r = rng(1215);
-    for (var i = 27; i >= 0; i--) {
-      var dt = new Date(Date.now() - i * 864e5); var wd = dt.getDay();
+  var SRC = [['naver', '네이버 검색', 0.47], ['google', '구글 검색', 0.16], ['ai', 'AI 답변(ChatGPT 등)', 0.06], ['other', '기타(빙·다음·SNS·광고)', 0.09], ['direct', '직접·앱·내부', 0.22]];
+  // 쪽마다 [최근 7일 비율, 그 전 7일 비율]
+  var TOP = [['/', '홈', 0.30, 0.31], ['/pain/back/', '허리 통증', 0.14, 0.12], ['/treat/nerve-block/', '신경차단술', 0.11, 0.12], ['/hours/', '진료시간·예약', 0.10, 0.11], ['/location/', '오시는 길', 0.09, 0.08], ['/doctor/', '원장 소개', 0.07, 0.07]];
+  // 예시: [AI, 물은 질문, 이름 나옴, 링크 붙음, 지난주 이름 나옴]
+  var AI_EX = [['ChatGPT', 15, 6, 4, 5], ['Gemini', 15, 3, 0, 2], ['Claude', 15, 2, 1, 2]];
+  // 예시: 질문별 [질문, ChatGPT, Gemini, Claude] — L 이름·링크 / N 이름만 / - 안 나옴
+  var AIQ_EX = [['수유역 근처 통증의학과 추천', 'L', 'N', '-'], ['강북구 신경차단술 하는 곳', 'N', '-', 'N'], ['오십견 주사 몇 번 맞나요', 'L', '-', '-'], ['체외충격파 비용', 'N', 'N', '-'], ['허리디스크 주사 부작용', '-', '-', 'L']];
+  function exampleDays() {
+    var days = [], r = rng(1222);
+    for (var i = 29; i >= 0; i--) {
+      var t = Date.now() - i * 864e5, wd = new Date(t + 9 * 3600e3).getUTCDay();
       var base = wd === 0 ? 12 : wd === 6 ? 26 : 38;
-      var v = Math.round(base + r() * 18); var tel = Math.round(v * (0.08 + r() * 0.05)); var map = Math.round(v * (0.05 + r() * 0.04));
-      days.push({ d: kstDay(dt.getTime()), view: v, tel: tel, map: map });
+      var v = Math.round((base + r() * 18) * (1 + (29 - i) * 0.006));
+      var o = { d: kstDay(t), view: v, pv: Math.round(v * (1.6 + r() * 0.5)), tel: Math.round(v * (0.08 + r() * 0.05)), map: Math.round(v * (0.05 + r() * 0.04)), lead: i % 3 === 1 ? 1 : 0 };
+      var left = v;
+      SRC.forEach(function (x, j) { var n = j === SRC.length - 1 ? left : Math.min(left, Math.round(v * x[2] * (0.8 + r() * 0.4))); o[x[0]] = n; left -= n; });
+      days.push(o);
     }
-    if (real) {
-      var s; try { s = JSON.parse(localStorage.getItem(STATS) || '{}'); } catch (e) { s = {}; }
-      days = days.map(function (x) { var y = s[x.d] || { view: 0, tel: 0, map: 0 }; return { d: x.d, view: y.view, tel: y.tel, map: y.map }; });
+    return days;
+  }
+  function realDays(d) {
+    var s; try { s = JSON.parse(localStorage.getItem(STATS) || '{}'); } catch (e) { s = {}; }
+    var first = Object.keys(s).sort()[0];
+    var inq = d.inquiries || [], days = [];
+    for (var i = 29; i >= 0; i--) {
+      var day = kstDay(Date.now() - i * 864e5), y = s[day] || {}, on = !!first && day >= first;
+      var o = { d: day, view: on ? (y.visit || 0) : null, pv: on ? (y.view || 0) : null, tel: on ? (y.tel || 0) : null, map: on ? (y.map || 0) : null,
+        lead: on ? inq.filter(function (q) { return kstDay(new Date(q.t).getTime()) === day; }).length : null };
+      SRC.forEach(function (x) { o[x[0]] = null; });
+      days.push(o);
     }
+    return days;
+  }
+  function monitorView() {
+    var d = load(), real = monitorView.real;
     var EX = real ? '' : ' <span class="ex">예시</span>';
-    var sum = function (k) { return days.reduce(function (a, b) { return a + b[k]; }, 0); };
-    var V = sum('view'), T = sum('tel'), M = sum('map');
-    var max = Math.max.apply(null, days.map(function (x) { return x.view; }).concat([1]));
+    var MIS = '<span class="mute">미측정</span>';
+    var days = real ? realDays(d) : exampleDays();
+    var cur = days.slice(-7), prev = days.slice(-14, -7);
+    var sum = function (arr, k) { var t = 0; for (var i = 0; i < arr.length; i++) { if (arr[i][k] == null) return null; t += arr[i][k]; } return t; };
+    var num = function (v) { return v == null ? MIS : Number(v).toLocaleString(); };
+    // 변화: 10 미만은 건수로(한두 건 차이를 %로 크게 보이지 않게)
+    var chg = function (a, b, u) {
+      if (a == null || b == null) return '';
+      u = u || '건'; var dl = a - b;
+      if (dl === 0) return '<span class="mute">같음</span>';
+      if (b < 10) return dl > 0 ? '<span class="up">' + dl + u + ' 늘어남</span>' : '<span class="down">' + (-dl) + u + ' 줄어듦</span>';
+      var p = Math.round(dl / b * 100);
+      return p > 0 ? '<span class="up">▲ ' + p + '%</span>' : p < 0 ? '<span class="down">▼ ' + (-p) + '%</span>' : '<span class="mute">같음</span>';
+    };
+    var row = function (name, a, b, u) { return '<tr><td>' + name + '</td><td class="num">' + num(a) + '</td><td class="num">' + num(b) + '</td><td class="num">' + chg(a, b, u) + '</td></tr>'; };
+    var head = function (first) { return '<thead><tr><th>' + first + '</th><th class="num">최근 7일</th><th class="num">그 전 7일</th><th class="num">변화</th></tr></thead>'; };
+    var AI = real ? null : AI_EX;
+    var aiSum = function (k) { return AI ? AI.reduce(function (t, x) { return t + x[k]; }, 0) : null; };
+    var IDX = real ? null : [['구글', 28, 25], ['네이버', 24, 20], ['빙', 30, 30]];
+    var V = sum(cur, 'view'), Vp = sum(prev, 'view');
+    var askN = aiSum(1), nameN = aiSum(2), nameP = aiSum(4);
+    var kpi = [
+      ['방문', num(V), chg(V, Vp, '명')],
+      ['상담 접수', num(sum(cur, 'lead')), chg(sum(cur, 'lead'), sum(prev, 'lead'))],
+      ['전화 누름', num(sum(cur, 'tel')), chg(sum(cur, 'tel'), sum(prev, 'tel'), '번')],
+      ['AI 답에 병원 이름', askN ? Math.round(nameN / askN * 100) + '%' : MIS, askN ? askN + '번 물어 ' + nameN + '번 · ' + chg(nameN, nameP, '번') : '']
+    ];
+    // 날짜별 추이(30일): 방문 실선 · 전화 누름 점선. 미측정 날은 건너뜀
+    var vals = days.filter(function (x) { return x.view != null; });
+    var max = Math.max.apply(null, vals.map(function (x) { return x.view; }).concat([1]));
     var W = 720, H = 180, step = W / (days.length - 1);
-    var pts = function (k) { return days.map(function (x, i) { return (i * step).toFixed(1) + ',' + (H - (x[k] / max) * (H - 10)).toFixed(1); }).join(' '); };
-    var svg = '<svg class="a-chart" viewBox="0 0 ' + W + ' ' + (H + 22) + '" role="img" aria-label="최근 28일 방문과 전화 누름">' +
+    var pts = function (k) { return days.map(function (x, i) { return x[k] == null ? null : (i * step).toFixed(1) + ',' + (H - (x[k] / max) * (H - 10)).toFixed(1); }).filter(Boolean).join(' '); };
+    var svg = '<svg class="a-chart" viewBox="0 0 ' + W + ' ' + (H + 4) + '" role="img" aria-label="최근 30일 방문과 전화 누름">' +
       '<line x1="0" y1="' + H + '" x2="' + W + '" y2="' + H + '" stroke="#CDD2D8"/>' +
       '<polyline fill="none" stroke="#405050" stroke-width="2" points="' + pts('view') + '"/>' +
-      '<polyline fill="none" stroke="#111418" stroke-width="1.5" stroke-dasharray="4 3" points="' + pts('tel') + '"/>' +
-      '<text x="0" y="' + (H + 18) + '" font-size="12" fill="#545D68">' + days[0].d.slice(5) + '</text><text x="' + W + '" y="' + (H + 18) + '" font-size="12" fill="#545D68" text-anchor="end">' + days[days.length - 1].d.slice(5) + '</text></svg>';
-    var src = real ? [] : [['네이버 검색', 0.41], ['지도 앱(네이버·카카오)', 0.22], ['구글 검색', 0.14], ['AI 답변(ChatGPT 등)', 0.06], ['직접 들어옴', 0.17]];
-    var funnel = real ? null : [['홈페이지 방문', V], ['진료 쪽 보기', Math.round(V * 0.46)], ['진료시간·오시는 길 보기', Math.round(V * 0.31)], ['전화·길찾기 누름', T + M]];
-    shell('stats', '<h1>방문·전화 누름</h1>' +
-      '<p class="a-row"><label class="a-check"><input type="checkbox" id="real"' + (real ? ' checked' : '') + '> 이 브라우저에서 센 실제 기록만 보기</label>' + (real ? '' : ' <span class="ex">예시 데이터</span>') + '</p>' +
-      '<div class="a-kpi"><div><span>방문' + EX + '</span><b>' + V.toLocaleString() + '</b></div><div><span>전화 누름' + EX + '</span><b>' + T + '</b></div><div><span>길찾기 누름' + EX + '</span><b>' + M + '</b></div><div><span>방문 100명당 전화' + EX + '</span><b>' + (V ? (T / V * 100).toFixed(1) : '0') + '</b></div></div>' +
-      '<h2>최근 28일' + EX + '</h2>' + svg + '<p class="a-legend"><i class="l1"></i>방문 <i class="l2"></i>전화 누름</p>' +
-      (funnel ? '<h2>어디까지 보고 나가나' + EX + '</h2><div class="a-funnel">' + funnel.map(function (f) { return '<div><span>' + f[0] + '</span><i style="width:' + Math.max(4, f[1] / V * 100).toFixed(0) + '%"></i><b>' + f[1].toLocaleString() + '</b></div>'; }).join('') + '</div>' +
-        '<p class="a-so"><b>그래서 할 일</b> 진료시간·오시는 길까지 본 사람의 절반 가까이가 전화를 누릅니다(예시). 진료시간 칸이 비어 있으면 이 단계에서 많이 빠지니, 진료시간부터 채워 주세요.</p>' +
-        '<h2>들어온 곳' + EX + '</h2><table class="a-table"><thead><tr><th>들어온 곳</th><th>방문</th><th>비율</th></tr></thead><tbody>' + src.map(function (s2) { return '<tr><td>' + s2[0] + '</td><td>' + Math.round(V * s2[1]).toLocaleString() + '</td><td>' + Math.round(s2[1] * 100) + '%</td></tr>'; }).join('') + '</tbody></table>' : '<p class="a-note">실제 기록은 이 브라우저에서 홈페이지를 연 횟수와 전화·길찾기를 누른 횟수만 셉니다. 운영판은 서버에서 모든 방문을 셉니다(개인정보 없이).</p>'));
-    document.getElementById('real').onchange = function (e) { statsView.real = e.target.checked; statsView(); };
+      '<polyline fill="none" stroke="#111418" stroke-width="1.5" stroke-dasharray="4 3" points="' + pts('tel') + '"/></svg>';
+    var legend = '<p class="a-legend"><i class="l1"></i>방문 <i class="l2"></i>전화 누름 · ' + days[0].d.slice(5) + ' ~ ' + days[days.length - 1].d.slice(5) + (vals.length ? ' · 가장 많은 날 방문 ' + max + '명' : ' · 아직 센 날 없음') + '</p>';
+    var f2 = real ? 0 : Math.round(V * 0.31), f3 = real ? 0 : sum(cur, 'tel') + sum(cur, 'map');
+    var funnel = real ? null : [['홈페이지 방문', V], ['진료 쪽 보기', Math.round(V * 0.46)], ['진료시간·오시는 길 보기', f2], ['전화·길찾기 누름', f3]];
+    var R = SEED.ready || {};
+    var ok = function (b, t) { return '<td class="' + (b ? 'ok' : 'bad') + '">' + (b ? '됨' : '아직') + '</td><td>' + t + '</td>'; };
+    var mark = function (m) { return m === 'L' ? '이름·링크' : m === 'N' ? '이름' : '<span class="mute">안 나옴</span>'; };
+    shell('monitor', '<div class="a-monwrap"><h1>모니터</h1>' +
+      '<p class="a-lead">홈페이지에 들어온 사람, 상담·전화, AI 답과 검색에 병원이 나오는지를 한 화면에서 봅니다. 지난주와 견줘 늘었는지 줄었는지도 같이 보입니다.</p>' +
+      '<p class="a-row"><label class="a-check"><input type="checkbox" id="real"' + (real ? ' checked' : '') + '> 실제 기록만 보기</label>' + (real ? ' <span class="mute">이 브라우저에서 센 방문·누름과 문의 접수함만 씁니다. 미측정 칸은 홈페이지를 공개한 다음 날 새벽부터 채워집니다. AI 답은 재는 날에 채웁니다.</span>' : ' <span class="ex">예시 데이터</span> <span class="mute">공개 전 시안이라 숫자는 예시입니다.</span>') + '</p>' +
+      '<div class="a-kpi">' + kpi.map(function (k) { return '<div><span>' + k[0] + ' · 최근 7일' + EX + '</span><b>' + k[1] + '</b><small>' + (k[2] ? '지난주 대비 ' + k[2] : '지난주 대비 ' + MIS) + '</small></div>'; }).join('') + '</div>' +
+      '<h2>방문·들어온 경로' + EX + '</h2>' + svg + legend +
+      '<div class="a-tablewrap"><table class="a-table a-mon">' + head('들어온 경로') + '<tbody>' + SRC.map(function (x) { return row(x[1], sum(cur, x[0]), sum(prev, x[0]), '명'); }).join('') + row('<b>합계</b>', V, Vp, '명') + '</tbody></table></div>' +
+      '<h2>글·쪽 조회' + EX + '</h2>' +
+      '<div class="a-tablewrap"><table class="a-table a-mon">' + head('쪽') + '<tbody>' + row('<b>조회수 합계</b>', sum(cur, 'pv'), sum(prev, 'pv'), '번') +
+        TOP.map(function (x) { var a = real ? null : Math.round(sum(cur, 'pv') * x[2]), b = real ? null : Math.round(sum(prev, 'pv') * x[3]); return row('<a href="' + x[0] + '" target="_blank" rel="noopener">' + x[1] + '</a>', a, b, '번'); }).join('') + '</tbody></table></div>' +
+      '<h2>상담·전화' + EX + '</h2>' +
+      '<div class="a-tablewrap"><table class="a-table a-mon">' + head('무엇') + '<tbody>' + row('상담 접수(문의 접수함)', sum(cur, 'lead'), sum(prev, 'lead')) + row('전화 누름', sum(cur, 'tel'), sum(prev, 'tel'), '번') + row('길찾기 누름', sum(cur, 'map'), sum(prev, 'map'), '번') + '</tbody></table></div>' +
+      (funnel ? '<h3 class="a-sub">어디까지 보고 나가나(최근 7일)' + EX + '</h3><div class="a-funnel">' + funnel.map(function (f) { return '<div><span>' + f[0] + '</span><i style="width:' + Math.max(4, f[1] / V * 100).toFixed(0) + '%"></i><b>' + f[1].toLocaleString() + '</b></div>'; }).join('') + '</div>' +
+        '<p class="a-so"><b>그래서 할 일</b> 진료시간·오시는 길까지 본 ' + f2 + '명 가운데 ' + f3 + '명이 전화나 길찾기를 눌렀습니다(예시). 진료시간 칸이 비어 있으면 이 단계에서 많이 빠지니, 진료시간부터 채워 주세요.</p>' : '') +
+      '<h2>AI 답' + EX + '</h2>' +
+      '<p class="a-note">정해 둔 환자 질문을 AI 마다 ' + (askN ? AI[0][1] + '개씩 ' : '') + '물어, 답에 병원 이름이 나왔는지(언급)와 홈페이지 링크가 붙었는지(인용)를 셉니다.</p>' +
+      '<div class="a-tablewrap"><table class="a-table a-mon"><thead><tr><th>AI</th><th class="num">이름 나옴</th><th class="num">링크 붙음</th><th class="num">이름 · 지난주 대비</th></tr></thead><tbody>' +
+        (AI ? AI.map(function (x) { return '<tr><td>' + x[0] + '</td><td class="num">' + x[2] + '번 (' + Math.round(x[2] / x[1] * 100) + '%)</td><td class="num">' + x[3] + '번 (' + Math.round(x[3] / x[1] * 100) + '%)</td><td class="num">' + chg(x[2], x[4], '번') + '</td></tr>'; }).join('')
+          : ['ChatGPT', 'Gemini', 'Claude'].map(function (n) { return '<tr><td>' + n + '</td><td class="num">' + MIS + '</td><td class="num">' + MIS + '</td><td class="num"></td></tr>'; }).join('')) + '</tbody></table></div>' +
+      (AI ? '<h3 class="a-sub">질문별(15개 가운데 5개)' + EX + '</h3><div class="a-tablewrap"><table class="a-table a-mon"><thead><tr><th>질문</th><th>ChatGPT</th><th>Gemini</th><th>Claude</th></tr></thead><tbody>' +
+        AIQ_EX.map(function (q) { return '<tr><td>' + q[0] + '</td><td>' + mark(q[1]) + '</td><td>' + mark(q[2]) + '</td><td>' + mark(q[3]) + '</td></tr>'; }).join('') + '</tbody></table></div>' : '') +
+      '<h2>검색 발견' + EX + '</h2>' +
+      '<div class="a-tablewrap"><table class="a-table a-mon"><thead><tr><th>검색</th><th class="num">검색에 올라간 쪽' + (real ? '(공개 ' + (R.pages || '') + '쪽 중)' : '') + '</th><th class="num">지난주</th><th class="num">변화</th></tr></thead><tbody>' +
+        (IDX ? IDX.map(function (x) { return row(x[0], x[1], x[2], '쪽'); }).join('') : ['구글', '네이버', '빙'].map(function (n) { return row(n, null, null); }).join('')) + '</tbody></table></div>' +
+      (real ? '<p class="a-note">시안은 검색을 막아 두었습니다. 공개하고 검색 등록을 한 뒤 첫 확인부터 숫자가 들어갑니다.</p>' : '<p class="a-note">지금 시안은 검색을 막아 두어 실제로는 0쪽입니다. 위 숫자는 공개한 뒤 이렇게 보인다는 예시입니다. 검색어별 유입은 구글 서치콘솔·네이버 서치어드바이저를 붙이면 함께 보입니다.</p>') +
+      '<h2>AI·검색이 읽을 준비(AEO) <span class="mute a-small">지금 시안 기준 · 실제 값</span></h2>' +
+      '<div class="a-tablewrap"><table class="a-table"><thead><tr><th>점검</th><th>상태</th><th>내용</th></tr></thead><tbody>' +
+        '<tr><td>쪽 목록(사이트맵)</td>' + ok(R.sitemap, (R.pages || 0) + '쪽 모두 들어 있음') + '</tr>' +
+        '<tr><td>AI 안내 파일(llms.txt)</td>' + ok(R.llms, '쪽마다 제목과 한 줄 설명') + '</tr>' +
+        '<tr><td>검색용 병원 정보(구조화 데이터)</td>' + ok((R.ld || []).length > 0, '병원·원장·자주 묻는 질문') + '</tr>' +
+        '<tr><td>자주 묻는 질문 = 화면 글</td>' + ok(R.faq > 0, (R.faq || 0) + '쪽, 화면 글과 같은 문장') + '</tr>' +
+        '<tr><td>검색 허용</td>' + ok(false, '시안이라 막아 둠 — 공개할 때 엶') + '</tr>' +
+      '</tbody></table></div>' +
+      '<p class="a-note">공개한 뒤에는 이 숫자를 매일 밤 모아 둡니다. 그로스AX 담당자도 같은 숫자로 매주 무엇이 늘고 줄었는지 함께 봅니다.</p></div>');
+    document.getElementById('real').onchange = function (e) { monitorView.real = e.target.checked; monitorView(); };
   }
 
   // ── 변경 기록(되돌리기)
@@ -333,7 +413,7 @@
     });
   }
 
-  var VIEWS = { inbox: inboxView, hours: hoursView, closure: closureView, edit: editView, bio: bioView, drafts: draftsView, nonpay: nonpayView, stats: statsView, log: logView };
+  var VIEWS = { inbox: inboxView, hours: hoursView, closure: closureView, edit: editView, bio: bioView, drafts: draftsView, nonpay: nonpayView, monitor: monitorView, stats: monitorView, log: logView };
   function render(v) { (VIEWS[v] || inboxView)(); window.scrollTo(0, 0); }
   window.addEventListener('hashchange', function () { if (sessionStorage.getItem(SESSION) === '1') render(location.hash.slice(1)); });
   if (sessionStorage.getItem(SESSION) === '1') render(location.hash.slice(1) || 'inbox'); else loginView();

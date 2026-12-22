@@ -201,7 +201,8 @@
     var s; try { s = JSON.parse(localStorage.getItem(STATS) || '{}'); } catch (e) { s = {}; }
     var day = kstDay();
     s[day] = s[day] || { view: 0, tel: 0, map: 0 };
-    s[day].view++;
+    s[day].view++;  // 쪽 열기(조회수)
+    try { if (!sessionStorage.getItem('jungpain.visit')) { s[day].visit = (s[day].visit || 0) + 1; sessionStorage.setItem('jungpain.visit', '1'); } } catch (e) {}  // 방문: 탭 하나에 한 번
     var put = function () { try { localStorage.setItem(STATS, JSON.stringify(s)); } catch (e) {} };
     put();
     document.addEventListener('click', function (e) {
