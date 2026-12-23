@@ -96,15 +96,31 @@
 
   // ── 관리자 값 덮어쓰기
   var d = load();
-  var DAY_KEYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
-  if (d.hours) {
+  // 같은 시간인 요일끼리 묶기(lib.mjs weekGroups 와 같은 셈). 공휴일을 모르므로 '오늘 몇 시' 라고 쓰지 않는다
+  function weekGroups(h) {
+    var N = { mon: '월', tue: '화', wed: '수', thu: '목', fri: '금', sat: '토' }, g = [];
+    Object.keys(N).forEach(function (k) {
+      if (!h[k]) return;
+      var hit = g.filter(function (x) { return x[1] === h[k]; })[0];
+      if (hit) hit[0].push(N[k]); else g.push([[N[k]], h[k]]);
+    });
+    return g.map(function (x) { return [x[0].join('·'), x[1]]; });
+  }
+  function shortHours(v) { return v.replace(/^0?(\d{1,2}):00–0?(\d{1,2}):00$/, '$1–$2시'); }
+  if (d.hours && Object.keys(d.hours).length) {
     $$('[data-bind="hours"] [data-day]').forEach(function (row) {
       var v = d.hours[row.getAttribute('data-day')];
-      if (v) { var dd = row.querySelector('dd'); if (dd) dd.textContent = v; }
+      if (v && v !== row.getAttribute('data-v')) { var dd = row.querySelector('dd'); if (dd) dd.textContent = v; }
     });
-    var today = DAY_KEYS[new Date().getDay()];
-    var tv = today === 'sun' ? d.hours.off : d.hours[today];
-    if (tv) $$('[data-bind="hours-line"]').forEach(function (el) { el.textContent = '오늘 ' + tv; });
+    var wg = weekGroups(d.hours);
+    if (wg.length) {
+      $$('[data-bind="hours-line"]').forEach(function (el) {
+        el.innerHTML = wg.map(function (x) { return '<span class="nw">' + esc(x[0] + ' ' + shortHours(x[1])) + '</span>'; }).join(' · ');
+      });
+      $$('[data-bind="hours-groups"]').forEach(function (el) {
+        el.innerHTML = wg.map(function (x) { return '<span class="hfacts__line"><i>' + esc(x[0]) + '</i> ' + esc(x[1]) + '</span>'; }).join('');
+      });
+    }
   }
   if (d.closure && d.closure.on && d.closure.text) {
     var now = kstDay();

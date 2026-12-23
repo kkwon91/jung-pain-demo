@@ -70,9 +70,14 @@
     ['inbox', '문의 접수함'], ['monitor', '모니터'], ['hours', '진료시간'], ['closure', '임시 휴진 공지'], ['edit', '문구 수정'],
     ['bio', '원장 약력'], ['drafts', '진료 글 초안 승인'], ['nonpay', '비급여 표'], ['log', '변경 기록']
   ];
+  // 저장한 진료시간이 없으면 처음 넣은 값(원장님 확인, 12월 22일)
+  function hoursOf(d) {
+    if (d.hours && Object.keys(d.hours).length) return d.hours;
+    var o = {}; SEED.hourRows.forEach(function (r) { o[r.key] = r.v; }); return o;
+  }
   function todo(d) {
     var keys = SEED.hourRows.map(function (r) { return r.key; });
-    var empty = keys.filter(function (k) { return !(d.hours && d.hours[k]); }).length;
+    var hv = hoursOf(d), empty = keys.filter(function (k) { return !hv[k]; }).length;
     var newQ = (d.inquiries || []).filter(function (q) { return q.status === '새 문의'; }).length;
     var drafts = DRAFTS.filter(function (x) { return !((d.posts || []).some(function (p) { return p.id === x.id; })); }).length;
     var out = [];
@@ -125,12 +130,12 @@
 
   // ── 진료시간
   function hoursView() {
-    var d = load(); var h = d.hours || {};
+    var d = load(); var h = hoursOf(d);
     var rows = SEED.hourRows.map(function (r) {
       return '<label class="a-hrow"><span>' + esc(r.day) + '</span><input name="' + r.key + '" value="' + esc(h[r.key] || '') + '" placeholder="' + esc(r.ph) + '" maxlength="40"></label>';
     }).join('');
-    shell('hours', '<h1>진료시간</h1><p class="a-lead">공공 정보와 병원 안 진료시간 판이 서로 달라 홈페이지 진료시간 칸을 비워 두었습니다. 맞는 시간을 넣고 저장하면 진료시간표와 맨 위 한 줄에 바로 보입니다.</p>' +
-      '<form id="hf" class="a-form">' + rows + '<p class="a-row"><button class="a-btn" type="submit">저장</button> <button class="a-btn a-btn--line" type="button" id="hreset">모두 비우기</button></p></form>' +
+    shell('hours', '<h1>진료시간</h1><p class="a-lead">원장님이 알려 주신 시간입니다. 바뀌면 고치고 저장하세요. 진료시간표와 맨 위 한 줄에 바로 보입니다.</p>' +
+      '<form id="hf" class="a-form">' + rows + '<p class="a-row"><button class="a-btn" type="submit">저장</button> <button class="a-btn a-btn--line" type="button" id="hreset">처음 넣은 시간으로</button></p></form>' +
       '<p class="a-note">적는 꼴: 00:00–00:00 · 휴진. 네이버 플레이스·카카오맵에도 같은 글자로 넣어야 AI 답이 한 가지로 나옵니다.</p>');
     document.getElementById('hf').addEventListener('submit', function (e) {
       e.preventDefault(); var dd = load(); var before = dd.hours || {}; var after = {};
@@ -138,7 +143,7 @@
       dd.hours = after; log(dd, '진료시간 저장', 'hours', before, after); save(dd); toast('저장했습니다'); hoursView();
     });
     document.getElementById('hreset').onclick = function () {
-      confirmBox('진료시간 칸을 모두 비울까요?', function () { var dd = load(); log(dd, '진료시간 비움', 'hours', dd.hours || {}, {}); dd.hours = {}; save(dd); hoursView(); });
+      confirmBox('처음 넣은 시간으로 되돌릴까요?', function () { var dd = load(); log(dd, '진료시간 처음 넣은 시간으로', 'hours', dd.hours || {}, {}); dd.hours = {}; save(dd); hoursView(); });
     };
   }
 
@@ -186,9 +191,9 @@
         list.filter(function (b) { return b.g === g; }).map(function (b) { return '<div class="a-bio__row"><input value="' + esc(b.text) + '" maxlength="120"><button type="button" class="a-x" title="빼기">빼기</button></div>'; }).join('') +
         '<button type="button" class="a-btn a-btn--line a-add">줄 더하기</button></fieldset>';
     }).join('');
-    shell('bio', '<h1>원장 약력</h1><p class="a-lead">원장님이 보내 주신 13줄을 네 묶음으로 나눠 실었습니다. 그 가운데 자격 3줄(FIPP·CIPS·RMSK)은 ‘전문의’를 복지부 전문과목에만 쓸 수 있어 이름을 바꿔 실었습니다. 학력은 싣지 않습니다. 학회 정식 이름이 다르면 여기서 고칩니다.</p><form id="bf" class="a-form">' + body +
+    shell('bio', '<h1>원장 약력</h1><p class="a-lead">원장님이 보내 주신 약력을 네 묶음으로 나눠 실었습니다(12월 22일 보완 내용까지). ‘전문의’는 마취통증의학과 전문의에만 씁니다. 학력은 싣지 않습니다. 바뀐 것은 여기서 고칩니다.</p><form id="bf" class="a-form">' + body +
       '<p class="a-row"><button class="a-btn" type="submit">저장</button> <button class="a-btn a-btn--line" type="button" id="breset">처음 넣은 판으로</button></p></form>' +
-      '<h2>받은 원문 13줄(고칠 수 없음 · 받은 순서 그대로)</h2><ol class="a-raw">' + SEED.bioRaw.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol>');
+      '<h2>받은 원문 ' + SEED.bioRaw.length + '줄(고칠 수 없음)</h2><ol class="a-raw">' + SEED.bioRaw.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol>');
     app.querySelectorAll('.a-add').forEach(function (b) { b.onclick = function () { var row = document.createElement('div'); row.className = 'a-bio__row'; row.innerHTML = '<input maxlength="120"><button type="button" class="a-x">빼기</button>'; b.before(row); }; });
     app.addEventListener('click', function (e) { if (e.target.classList && e.target.classList.contains('a-x')) e.target.parentElement.remove(); });
     document.getElementById('bf').addEventListener('submit', function (e) {
@@ -369,7 +374,7 @@
       '<h2>상담·전화' + EX + '</h2>' +
       '<div class="a-tablewrap"><table class="a-table a-mon">' + head('무엇') + '<tbody>' + row('상담 접수(문의 접수함)', sum(cur, 'lead'), sum(prev, 'lead')) + row('전화 누름', sum(cur, 'tel'), sum(prev, 'tel'), '번') + row('길찾기 누름', sum(cur, 'map'), sum(prev, 'map'), '번') + '</tbody></table></div>' +
       (funnel ? '<h3 class="a-sub">어디까지 보고 나가나(최근 7일)' + EX + '</h3><div class="a-funnel">' + funnel.map(function (f) { return '<div><span>' + f[0] + '</span><i style="width:' + Math.max(4, f[1] / V * 100).toFixed(0) + '%"></i><b>' + f[1].toLocaleString() + '</b></div>'; }).join('') + '</div>' +
-        '<p class="a-so"><b>그래서 할 일</b> 진료시간·오시는 길까지 본 ' + f2 + '명 가운데 ' + f3 + '명이 전화나 길찾기를 눌렀습니다(예시). 진료시간 칸이 비어 있으면 이 단계에서 많이 빠지니, 진료시간부터 채워 주세요.</p>' : '') +
+        '<p class="a-so"><b>그래서 할 일</b> 진료시간·오시는 길까지 본 ' + f2 + '명 가운데 ' + f3 + '명이 전화나 길찾기를 눌렀습니다(예시). 쉬는 날이나 바뀐 시간이 있으면 왼쪽 ‘임시 휴진 공지’에 먼저 올려 주세요.</p>' : '') +
       '<h2>AI 답' + EX + '</h2>' +
       '<p class="a-note">정해 둔 환자 질문을 AI 마다 ' + (askN ? AI[0][1] + '개씩 ' : '') + '물어, 답에 병원 이름이 나왔는지(언급)와 홈페이지 링크가 붙었는지(인용)를 셉니다.</p>' +
       '<div class="a-tablewrap"><table class="a-table a-mon"><thead><tr><th>AI</th><th class="num">이름 나옴</th><th class="num">링크 붙음</th><th class="num">이름 · 지난주 대비</th></tr></thead><tbody>' +

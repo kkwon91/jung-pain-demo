@@ -214,7 +214,8 @@ figcaption { font-size: 14px; color: var(--sub); margin-top: 8px; }
 .hfacts dt { font-size: 13.5px; font-weight: 600; color: #C5D1D1; }
 .hfacts dd { margin: 4px 0 0; font-size: 16.5px; font-weight: 700; line-height: 1.5; }
 .hfacts a { color: #fff; }
-.hfacts__line { display: block; margin-top: 4px; }
+.hfacts__line { display: block; margin-top: 2px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.hfacts__line i { display: inline-block; min-width: 88px; font-style: normal; font-weight: 600; color: #C5D1D1; }
 .hfacts__sub { display: block; margin-top: 4px; font-size: 14px; font-weight: 500; color: #C5D1D1; }
 a.hfacts__sub { color: #C5D1D1; }
 .hfacts .pending-val { text-decoration-color: #FF9C94; }
@@ -316,6 +317,7 @@ body[data-page="/"] .topline { display: none; }
 .hours dd { margin: 0; font-variant-numeric: tabular-nums; }
 .hours .off dd { color: var(--sub); }
 .hours .ex dt { font-weight: 600; color: var(--sub); }
+.hours small { margin-left: 8px; font-size: 14.5px; color: var(--sub); }
 
 /* P12 진료시간·오시는 길 */
 .visit__grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 64px; align-items: start; }
@@ -432,8 +434,10 @@ body.is-edit [data-edit].is-changed { outline-color: var(--accent); }
   .hero__photo { max-width: 420px; }
   .hfacts__in { grid-template-columns: 1fr 1fr; }
   .hfacts__in > div { padding: 16px 14px 16px 0; border-left: 0; border-top: 1px solid #4A5A5A; }
-  .hfacts__in > div:nth-child(2n) { padding-left: 14px; border-left: 1px solid #4A5A5A; }
-  .hfacts__in > div:nth-child(-n+2) { border-top: 0; }
+  /* 진료시간과 주차는 한 줄 전체, 위치와 전화가 나란히 */
+  .hfacts__in > div:first-child { grid-column: 1 / -1; border-top: 0; }
+  .hfacts__in > div:nth-child(3) { padding-left: 14px; border-left: 1px solid #4A5A5A; }
+  .hfacts__in > div:last-child { grid-column: 1 / -1; }
   .hero--intl .hero__grid { grid-template-columns: 1fr; gap: 36px; }
   .hero--intl .hero__photo { justify-self: start; }
   .doc-home__grid, .doc-top__grid { grid-template-columns: 1fr; gap: 32px; }
@@ -470,12 +474,15 @@ body.is-edit [data-edit].is-changed { outline-color: var(--accent); }
   .np td:last-child { grid-column: 1 / -1; grid-row: 3; font-size: 15px; color: var(--sub); }
   body { font-size: 16px; }
   .topline { font-size: 14px; }
-  /* 휴대폰: 두 칸 두 줄로 고정 — 줄 앞에 구분선이 홀로 남지 않게 */
-  .topline__in { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3px 0; padding-top: 7px; padding-bottom: 7px; }
-  .topline__in > * + *::before { display: none; }
-  .topline__in > :nth-child(2n) { white-space: normal; }
-  .topline__in > :nth-child(2n)::before { display: inline-block !important; margin: 0 12px; }
+  /* 휴대폰: 첫 줄은 진료시간, 둘째 줄은 휴진·전화·역 — 줄 앞에 구분선이 홀로 남지 않게 */
+  .topline { font-size: 13.5px; }
+  .topline__in { gap: 3px 0; padding-top: 7px; padding-bottom: 7px; }
+  .topline__hours { flex: 0 0 100%; white-space: normal !important; }
+  .topline__in > * + *::before { margin: 0 9px; }
+  .topline__off::before { display: none !important; }
   .topline__st { margin-left: 0; }
+  .topline__st::before { display: inline-block !important; }
+  html:not([lang="ko"]) .topline__st { display: none; }
   .hd__bar { height: 56px; gap: 12px; }
   .hd__name { font-size: 18px; }
   .hd__tel { display: none; }
@@ -563,10 +570,10 @@ body.is-edit [data-edit].is-changed { outline-color: var(--accent); }
 /* 아주 좁은 휴대폰: 사실 띠를 한 줄에 한 칸씩(이름 왼쪽 · 값 오른쪽) */
 @media (max-width: 374px) {
   .hfacts__in { grid-template-columns: 1fr; }
-  .hfacts__in > div, .hfacts__in > div:nth-child(2n) { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 0 12px; padding: 12px 0; border-left: 0; border-top: 1px solid #4A5A5A; }
+  .hfacts__in > div, .hfacts__in > div:nth-child(3) { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 0 12px; padding: 12px 0; border-left: 0; border-top: 1px solid #4A5A5A; }
   .hfacts__in > div:first-child { border-top: 0; }
   .hfacts dt { padding-top: 3px; }
   .hfacts dd { margin: 0; }
 }
-@media (max-width: 359px) { .pains a > span .nw { white-space: normal; } .pains { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 359px) { .topline__st { display: none; } .pains a > span .nw { white-space: normal; } .pains { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
