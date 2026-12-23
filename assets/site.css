@@ -178,6 +178,7 @@ figcaption { font-size: 14px; color: var(--sub); margin-top: 8px; }
 .linklist a, .linklist li > div { display: grid; grid-template-columns: minmax(150px, 34%) 1fr auto; gap: 4px 18px; align-items: baseline; padding: 15px 2px; text-decoration: none; }
 .linklist a::after { content: "→"; color: var(--accent); }
 .linklist b { font-size: 18px; }
+.linklist + p, .checks + p { margin-top: 16px; }
 .linklist a > span, .linklist li > div > span { color: var(--sub); font-size: 16px; }
 .linklist--plain li > div { grid-template-columns: minmax(150px, 34%) 1fr; }
 .qlinks li { border-bottom: 1px solid var(--line); }
@@ -198,10 +199,12 @@ figcaption { font-size: 14px; color: var(--sub); margin-top: 8px; }
 .hero__lead { font-size: 17.5px; line-height: 1.8; margin-top: 16px; color: #262B31; max-width: 620px; }
 .hero__pick { margin-top: 20px; border-top: 2px solid var(--ink); max-width: 620px; }
 .hero__pick li { border-bottom: 1px solid var(--line2); }
-.hero__pick a { display: grid; grid-template-columns: 64px 1fr; gap: 14px; align-items: center; padding: 10px 0; text-decoration: none; }
+.hero__pick a { display: grid; grid-template-columns: 64px 1fr auto; gap: 14px; align-items: center; padding: 10px 0; text-decoration: none; }
 .hero__pick img { width: 64px; height: 64px; object-fit: cover; border-radius: var(--r); background: var(--soft); }
 .hero__pick a > div > b { display: block; font-size: 17px; }
 .hero__pick a > div > span { display: block; font-size: 14.5px; color: var(--sub); line-height: 1.5; }
+.hero__pick a > em { font-style: normal; font-size: 14.5px; font-weight: 700; color: var(--accent); white-space: nowrap; }
+.hero__pick .hero__ask { margin: -4px 0 10px 78px; }
 .hero__pick a:hover b { color: var(--accent); text-decoration: underline; }
 .hero__btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
 .hero__btns .btn { display: inline-block; text-decoration: none; }
@@ -304,6 +307,7 @@ body[data-page="/"] .topline { display: none; }
 .tcards__frame { overflow: hidden; border-radius: var(--r); background: var(--soft); }
 .tcards__frame img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; transition: transform .3s; }
 .tcards a:hover img { transform: scale(1.03); }
+.tcards--wide .tcards__frame img { aspect-ratio: 3 / 2; }
 .tcards__name { font-size: 20px; font-weight: 800; margin-top: 14px; padding-top: 10px; border-top: 2px solid var(--ink); display: flex; justify-content: space-between; }
 .tcards__name::after { content: "→"; color: var(--accent); transition: transform .2s; }
 .tcards a:hover .tcards__name::after { transform: translateX(4px); }
@@ -345,6 +349,19 @@ body[data-page="/"] .topline { display: none; }
 .steps li > span:last-child { display: block; font-size: 14.5px; color: var(--sub); line-height: 1.5; }
 .caution li { padding: 14px 0 14px 22px; border-bottom: 1px solid var(--line); position: relative; font-size: 17px; }
 .caution li::before { content: ""; position: absolute; left: 2px; top: 25px; width: 8px; height: 2px; background: var(--ink); }
+/* 진료안내 대표 진료 3 · 치료 방법 이름+설명 목록 */
+.majors { display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px; }
+.majors li { display: flex; flex-direction: column; border-top: 2px solid var(--ink); padding-top: 16px; }
+.majors h3 { margin: 0; font-size: 21px; }
+.majors p { margin-top: 10px; }
+.majors__ways { font-weight: 700; }
+.majors__go { margin-top: auto; padding: 14px 0 6px; font-weight: 700; color: var(--accent); text-decoration: none; }
+.majors__go:hover { text-decoration: underline; }
+.ways { margin: 18px 0; border-top: 1px solid var(--ink); }
+.ways > div { padding: 14px 2px; border-bottom: 1px solid var(--line); }
+.ways dt { font-size: 18px; font-weight: 700; }
+.ways dt small { font-size: 15px; font-weight: 500; color: var(--sub); }
+.ways dd { margin: 4px 0 0; }
 .board { display: grid; grid-template-columns: 1.4fr 1fr; gap: 48px; }
 .board__list > div { display: grid; grid-template-columns: 130px 1fr; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line2); }
 .board__list dt { font-weight: 700; }
@@ -496,6 +513,9 @@ body.is-edit [data-edit].is-changed { outline-color: var(--accent); }
   .hero__title { font-size: 28px; }
   .hero__say { font-size: 16.5px; margin-top: 8px; }
   .hero__lead { font-size: 16.5px; }
+  .hero__pick a { grid-template-columns: 64px 1fr; align-items: start; }
+  .hero__pick a > em { grid-column: 2; margin-top: -8px; }
+  .majors { grid-template-columns: 1fr; gap: 28px; }
   .hero__photo { max-width: 300px; max-width: min(300px, 34svh); margin: 0 auto; }  /* 사진은 통째로 두고 폭만 줄여 키 작은 휴대폰에서도 큰 글씨가 첫 화면에 걸리게 */
   .hero:not(.hero--intl) .hero__photo figcaption { display: none; }  /* 바로 아래 소개 글에 원장 이름이 있음 */
   .hero__btns .btn, .hero__btns .btn-line { flex: 1 1 auto; text-align: center; }
