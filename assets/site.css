@@ -168,6 +168,30 @@ main { display: block; }
 .split__photo--small { max-width: 360px; justify-self: end; }
 .split__photo--small img { aspect-ratio: 4 / 3; }
 figure.split__photo.split__photo--whole img { aspect-ratio: auto; height: auto; object-fit: contain; }  /* 건물 바깥 사진은 어느 폭에서도 자르지 않고 통째로 */
+figure.split__photo img.is-keep { aspect-ratio: 4 / 5; }  /* 진료 장면: 화면·손·얼굴이 함께 보이게 휴대폰에서도 비율 그대로 */
+@media (min-width: 981px) { .split:has(img.is-keep) { align-items: center; } }  /* 세로로 긴 진료 장면 옆 글이 위에만 몰리지 않게 */
+/* 주차 약도 — 그림 칸 폭에 맞춰 줄고, 글자는 320px 화면에서도 읽히는 크기 */
+.parkmap { display: block; width: 100%; height: auto; }
+.parkmap text { font-family: inherit; font-size: 16.5px; font-weight: 500; fill: var(--ink); letter-spacing: -0.02em; }
+@media (max-width: 480px) { .parkmap text { font-size: 21.5px; } }  /* 휴대폰에서도 12px 아래로 줄지 않게 */
+.pm-bg { fill: #E9EDEE; }
+.sec--soft .pm-bg { fill: #DFE5E6; }
+.pm-road { fill: none; stroke: #fff; }
+.pm-metro { fill: none; stroke: #9DB4C4; stroke-width: 3; }
+.pm-station { fill: none; stroke: #4F7F9E; stroke-width: 13; }
+.pm-bldg { fill: var(--accent); }
+.pm-route path { fill: none; stroke: #0B7A5B; stroke-width: 6; stroke-linejoin: round; marker-end: url(#pm-a); }
+.pm-head { fill: #0B7A5B; }
+.pm-lead { stroke: var(--accent-ink); stroke-width: 1.5; }
+.pm-dot { fill: #7B868C; }
+.pm-num, .pm-p { fill: #0B7A5B; }
+.pm-exit { fill: #fff; stroke: var(--ink); stroke-width: 1.5; }
+.parkmap .pm-num-t, .parkmap .pm-p-t { fill: #fff; font-weight: 700; }
+.parkmap .pm-exit-t { font-size: 15px; font-weight: 700; }
+.parkmap .pm-road-t { fill: var(--sub); letter-spacing: 0.1em; }
+.parkmap .pm-metro-t { fill: #2F5F7E; font-weight: 700; }
+.parkmap .pm-name { font-weight: 800; }
+.parkmap .pm-key { fill: #0B7A5B; font-weight: 700; }
 figcaption { font-size: 14px; color: var(--sub); margin-top: 8px; }
 .split__text > p + p { margin-top: 14px; }
 
