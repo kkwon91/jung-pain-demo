@@ -12,9 +12,32 @@
   function load() { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } }
   function save(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  // 문구는 굵게·줄바꿈만 살린다
+  // 문구는 굵게·줄바꿈·문단(span.para)만 살린다
   function safeHtml(s) {
-    return esc(s).replace(/&lt;(\/?)(strong|b)&gt;/g, '<$1strong>').replace(/&lt;br\s*\/?&gt;/g, '<br>');
+    var h = esc(s).replace(/&lt;(\/?)(strong|b)&gt;/g, '<$1strong>').replace(/&lt;br( class=&quot;pc&quot;)?\s*\/?&gt;/g, function (m, pc) { return pc ? '<br class="pc">' : '<br>'; });
+    var o = (h.match(/&lt;span class=&quot;para&quot;&gt;/g) || []).length, c = (h.match(/&lt;\/span&gt;/g) || []).length;
+    return o && o === c ? h.replace(/&lt;span class=&quot;para&quot;&gt;/g, '<span class="para">').replace(/&lt;\/span&gt;/g, '</span>') : h.replace(/&lt;\/?span.*?&gt;/g, '');
+  }
+  // 수정 칸의 글에서 위의 것만 남긴다(나머지 태그는 벗기고 글자는 둔다)
+  function cleanEdit(el) {
+    var c = el.cloneNode(true);
+    (function walk(n) {
+      Array.prototype.slice.call(n.childNodes).forEach(function (x) {
+        if (x.nodeType === 3) return;
+        if (x.nodeType !== 1) { x.remove(); return; }
+        walk(x);
+        var t = x.tagName, cls = t === 'BR' && x.className === 'pc' ? 'pc' : t === 'SPAN' && x.classList.contains('para') ? 'para' : '';
+        if (t === 'BR' || t === 'STRONG' || t === 'B' || cls) {
+          Array.prototype.slice.call(x.attributes).forEach(function (a) { x.removeAttribute(a.name); });
+          if (cls) x.className = cls;
+          return;
+        }
+        if ((t === 'DIV' || t === 'P') && x.previousSibling) x.parentNode.insertBefore(document.createElement('br'), x);
+        while (x.firstChild) x.parentNode.insertBefore(x.firstChild, x);
+        x.remove();
+      });
+    })(c);
+    return c.innerHTML.replace(/&nbsp;/g, ' ').trim();
   }
   var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
   // 한국 시간 날짜(YYYY-MM-DD) — toISOString 은 세계 표준시라 0~9시에 전날이 된다
@@ -170,10 +193,10 @@
       $$('[data-edit]').forEach(function (el) {
         el.setAttribute('contenteditable', 'true');
         el.setAttribute('spellcheck', 'false');
-        var before = el.innerHTML;
-        el.addEventListener('focus', function () { before = el.innerHTML; });
+        var before = cleanEdit(el);
+        el.addEventListener('focus', function () { before = cleanEdit(el); });
         el.addEventListener('blur', function () {
-          var html = el.innerHTML.replace(/<(?!\/?(strong|b|br)\b)[^>]*>/gi, '').replace(/&nbsp;/g, ' ').trim();
+          var html = cleanEdit(el);
           if (html === before) return;
           var dd = load(); dd.texts = dd.texts || {}; dd.log = dd.log || [];
           var k = el.getAttribute('data-edit');

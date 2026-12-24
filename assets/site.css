@@ -434,6 +434,17 @@ body[data-page="/"] .topline { display: none; }
 .hfaq__a { padding: 0 0 20px; }
 .hfaq__a p + p { margin-top: 8px; }
 .faq__more { margin-top: 8px; font-size: 15.5px; font-weight: 600; }
+/* 답 안의 문단(원장 글의 빈 줄) */
+.para { display: block; }
+.para + .para { margin-top: 10px; }
+.lead .para + .para { margin-top: 14px; }
+/* 주차 답 아래 약도로 가는 표식 — 주차 표지판의 P */
+.faq__go, .hfaq__a .faq__go { margin-top: 14px; }
+.faq__more, .hfaq__a .faq__more { margin-top: 13px; }
+.parklink { display: inline-flex; align-items: center; gap: 10px; min-height: 46px; padding: 8px 16px 8px 9px; border: 1px solid var(--accent); border-radius: var(--r); font-size: 16px; font-weight: 700; text-decoration: none; }
+.parklink i { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #0B7A5B; color: #fff; font-style: normal; font-size: 18px; line-height: 1; }
+.parklink::after { content: "→"; }
+.parklink:hover { background: var(--accent); color: #fff; }
 
 /* 문의 */
 .ask { display: grid; gap: 14px; margin-top: 18px; }
