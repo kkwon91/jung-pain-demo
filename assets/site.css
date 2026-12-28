@@ -446,6 +446,7 @@ body.is-edit [data-edit].is-changed { outline-color: var(--accent); }
   .doc-top__photo { max-width: 380px; }
   .split, .split--rev { grid-template-columns: 1fr; gap: 28px; }
   .split--rev .split__photo { order: 0; }
+  .split--textfirst .split__photo { order: 1; }
   .split__photo { max-width: 520px; }
   .split__photo--small { justify-self: start; }
   .books, .books--row { grid-template-columns: 1fr 1fr; }

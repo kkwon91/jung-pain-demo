@@ -460,7 +460,7 @@
     try { var r = JSON.parse(localStorage.getItem('jungpain.ref') || 'null'); return r && Date.now() - r.t < 30 * 864e5 ? r.l : ''; } catch (e) { return ''; }
   }
   var staff = false; try { staff = localStorage.getItem('jungpain.staff') === '1'; } catch (e) {}
-  if (code) { try { localStorage.setItem('jungpain.ref', JSON.stringify({ l: code, t: Date.now() })); } catch (e) {} }
+  try { if (!document.documentElement.hasAttribute('data-form')) localStorage.removeItem('jungpain.ref'); else if (code) localStorage.setItem('jungpain.ref', JSON.stringify({ l: code, t: Date.now() })); } catch (e) {}
   var WHERE = [['.topline', '맨 위 줄'], ['.hd', '머리글'], ['.hero', '첫 화면'], ['.hfacts', '진료시간·전화 띠'], ['.act', '휴대폰 아래 줄'], ['.ft', '바닥글']];
   var whereOf = function (a) { return (WHERE.filter(function (w) { return a.closest(w[0]); })[0] || ['', '본문'])[1]; };
   if (OPS && !staff && !EDIT && !PV && window.top === window.self && !/bot|crawl|spider|slurp|lighthouse|preview/i.test(navigator.userAgent)) (function () {
