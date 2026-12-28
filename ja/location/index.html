@@ -24,10 +24,10 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://kkwon91.github.io/jung-pain-demo/ja/location/#page","url":"https://kkwon91.github.io/jung-pain-demo/ja/location/","name":"アクセス","isPartOf":{"@id":"https://kkwon91.github.io/jung-pain-demo/#site"},"about":{"@id":"https://kkwon91.github.io/jung-pain-demo/#org"},"inLanguage":"ja"}]}</script>
 </head>
 <body class="has-act" data-page="/ja/location/">
-<div class="pv" role="note"><div class="wrap">홈페이지 시안 · 2026-12-24 · <span class="pv__chip">빨간 표시</span>는 원장님 확인이 필요한 곳입니다(누르면 할 일이 보이고, 쪽 맨 아래에 모아 두었습니다) · 검색 노출 막음 · <a href="/jung-pain-demo/admin/">관리자</a></div></div>
+<div class="pv" role="note"><div class="wrap">홈페이지 시안 · 2026-12-28 · <span class="pv__chip">빨간 표시</span>는 원장님 확인이 필요한 곳입니다(누르면 할 일이 보이고, 쪽 맨 아래에 모아 두었습니다) · 검색 노출 막음 · <a href="/jung-pain-demo/admin/">관리자</a></div></div>
 <div class="topline"><div class="wrap topline__in">
-<a class="topline__hours" href="/jung-pain-demo/ja/hours/"><b>診療時間</b> <span><span class="nw">月・火・木・金 09:00–18:00</span> · <span class="nw">水 14:00–20:00</span> · <span class="nw">土 09:00–13:00</span></span></a>
-<span class="topline__off">日曜・祝日休診</span>
+<a class="topline__hours" href="/jung-pain-demo/ja/hours/"><b>診療時間</b> <span data-bind="hours-line" data-days="月,火,水,木,金,土" data-sep="・"><span class="nw">月・火・木・金 09:00–18:00</span> · <span class="nw">水 14:00–20:00</span> · <span class="nw">土 09:00–13:00</span></span></a>
+<span class="topline__off" data-bind="hours-off" data-open="日曜・祝日 {v}">日曜・祝日休診</span>
 <a class="topline__tel" href="tel:029080035" data-track="tel">+82-2-908-0035</a>
 <a class="topline__st" href="/jung-pain-demo/ja/location/">スユ駅 4番出口前</a>
 </div></div>
@@ -62,8 +62,8 @@
 <dl class="ft__info">
 <div><dt>住所</dt><dd>서울 강북구 도봉로 324 2층</dd></div>
 <div><dt>電話</dt><dd><a href="tel:029080035" data-track="tel"><span class="nw">+82-2-908-0035</span></a></dd></div>
-<div><dt>院長</dt><dd>정대관</dd></div>
-<div><dt>事業者登録番号</dt><dd><span class="nw">210-91-85152</span></dd></div>
+<div><dt>院長</dt><dd data-ft="owner">정대관</dd></div>
+<div><dt>事業者登録番号</dt><dd data-ft="biz"><span class="nw">210-91-85152</span></dd></div>
 </dl>
 <p class="ft__links"><a href="/jung-pain-demo/privacy/">個人情報処理方針（韓国語）</a><a href="/jung-pain-demo/cost/">費用のご案内（韓国語）</a><a href="/jung-pain-demo/">한국어</a></p>
 <p class="ft__copy">© 정마취통증의학과의원</p>

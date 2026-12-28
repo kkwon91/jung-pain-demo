@@ -24,10 +24,10 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"MedicalClinic","@id":"https://kkwon91.github.io/jung-pain-demo/#org","name":"정마취통증의학과의원","url":"https://kkwon91.github.io/jung-pain-demo/","description":"서울 강북구 수유역 4번 출구 앞, 도봉로 324 2층에 있는 마취통증의학과 의원","medicalSpecialty":"Anesthesia","areaServed":{"@type":"Place","name":"서울 강북구 수유역"},"address":{"@type":"PostalAddress","streetAddress":"도봉로 324 2층","addressLocality":"강북구","addressRegion":"서울특별시","addressCountry":"KR"},"image":"https://kkwon91.github.io/jung-pain-demo/assets/img/doctor-portrait.webp","employee":{"@id":"https://kkwon91.github.io/jung-pain-demo/doctor/#person"},"telephone":"+82-2-908-0035","openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Thursday","Friday","Saturday"],"opens":"09:00","closes":"13:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Thursday","Friday"],"opens":"14:00","closes":"18:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":["Wednesday"],"opens":"14:00","closes":"20:00"}]},{"@type":"WebPage","@id":"https://kkwon91.github.io/jung-pain-demo/en/#page","url":"https://kkwon91.github.io/jung-pain-demo/en/","name":"정마취통증의학과의원 | Pain clinic near Suyu Station","isPartOf":{"@id":"https://kkwon91.github.io/jung-pain-demo/#site"},"about":{"@id":"https://kkwon91.github.io/jung-pain-demo/#org"},"inLanguage":"en"}]}</script>
 </head>
 <body class="has-act" data-page="/en/">
-<div class="pv" role="note"><div class="wrap">홈페이지 시안 · 2026-12-24 · <span class="pv__chip">빨간 표시</span>는 원장님 확인이 필요한 곳입니다(누르면 할 일이 보이고, 쪽 맨 아래에 모아 두었습니다) · 검색 노출 막음 · <a href="/jung-pain-demo/admin/">관리자</a></div></div>
+<div class="pv" role="note"><div class="wrap">홈페이지 시안 · 2026-12-28 · <span class="pv__chip">빨간 표시</span>는 원장님 확인이 필요한 곳입니다(누르면 할 일이 보이고, 쪽 맨 아래에 모아 두었습니다) · 검색 노출 막음 · <a href="/jung-pain-demo/admin/">관리자</a></div></div>
 <div class="topline"><div class="wrap topline__in">
-<a class="topline__hours" href="/jung-pain-demo/en/hours/"><b>Hours</b> <span><span class="nw">Mon·Tue·Thu·Fri 09:00–18:00</span> · <span class="nw">Wed 14:00–20:00</span> · <span class="nw">Sat 09:00–13:00</span></span></a>
-<span class="topline__off">Closed Sun &amp; holidays</span>
+<a class="topline__hours" href="/jung-pain-demo/en/hours/"><b>Hours</b> <span data-bind="hours-line" data-days="Mon,Tue,Wed,Thu,Fri,Sat" data-sep="·"><span class="nw">Mon·Tue·Thu·Fri 09:00–18:00</span> · <span class="nw">Wed 14:00–20:00</span> · <span class="nw">Sat 09:00–13:00</span></span></a>
+<span class="topline__off" data-bind="hours-off" data-open="Sun &amp; holidays {v}">Closed Sun &amp; holidays</span>
 <a class="topline__tel" href="tel:029080035" data-track="tel">+82-2-908-0035</a>
 <a class="topline__st" href="/jung-pain-demo/en/location/">Suyu Stn. Exit 4</a>
 </div></div>
@@ -51,7 +51,7 @@
 <p class="hero__slogan">Pain medicine clinic near Suyu Station, Seoul</p>
 <p class="hero__lead"><strong>The director (정대관) examines every patient and performs injections and procedures himself.</strong> We treat back, neck, shoulder and knee pain and nerve pain. Spinal nerve blocks are done <strong>while checking the needle position on a fluoroscope <span class="nw">(C-arm)</span></strong>.</p>
 <div class="hero__info">
-<div class="hero__hours"><p class="hero__label">Opening hours</p><p class="hero__hrs">Mon·Tue·Thu·Fri <span class="nw">09:00–18:00</span><br>Wed <span class="nw">14:00–20:00</span><br>Sat <span class="nw">09:00–13:00</span></p><p class="hero__off">Sun &amp; public holidays Closed</p><a class="hero__more" href="/jung-pain-demo/en/hours/">Hours and booking</a></div>
+<div class="hero__hours"><p class="hero__label">Opening hours</p><p class="hero__hrs" data-bind="hours-short" data-days="Mon,Tue,Wed,Thu,Fri,Sat" data-sep="·">Mon·Tue·Thu·Fri <span class="nw">09:00–18:00</span><br>Wed <span class="nw">14:00–20:00</span><br>Sat <span class="nw">09:00–13:00</span></p><p class="hero__off" data-bind="hours-off" data-open="Sun &amp; public holidays {v}">Sun &amp; public holidays Closed</p><a class="hero__more" href="/jung-pain-demo/en/hours/">Hours and booking</a></div>
 <div class="hero__contact"><p class="hero__label">Call to book</p><a class="hero__tel" href="tel:029080035" data-track="tel">+82-2-908-0035</a>
 <p class="hero__addr">Line 4, Suyu Station, right outside Exit 4</p></div>
 </div>
@@ -63,9 +63,9 @@
 <figure class="split__photo"><img src="/jung-pain-demo/assets/img/exam-doctor.webp" width="1200" height="1500" alt="Director 정대관" class="is-sq is-keep" loading="lazy" decoding="async"></figure>
 <div class="split__text">
 <h2 id="h-doc" class="sec__title">The director</h2>
-<p>The director is a board-certified specialist in anesthesiology and pain medicine, a member of Korean and international pain societies and has translated three medical books into Korean.</p>
-<h3>Member</h3><ul class="checks"><li>American Academy of Orthopedic Medicine</li><li>American Society of Regional Anesthesia and Pain Medicine</li><li>The American Academy of Ozonotherapy</li><li>World Institute of Pain</li></ul>
-<h3>Qualifications</h3><ul class="checks"><li>FIPP — World Institute of Pain</li><li>CIPS — World Institute of Pain</li><li>RMSK — Alliance for Physician Certification &amp; Advancement (APCA)</li></ul>
+<p data-bind="doc-lead" data-changed="The director is a board-certified specialist in anesthesiology and pain medicine and has translated three medical books into Korean.">The director is a board-certified specialist in anesthesiology and pain medicine, a member of Korean and international pain societies and has translated three medical books into Korean.</p>
+<h3>Member</h3><ul class="checks"><li data-bio="intl:American Academy of Orthopedic Medicine">American Academy of Orthopedic Medicine</li><li data-bio="intl:American Society of Regional Anesthesia and Pain Medicine">American Society of Regional Anesthesia and Pain Medicine</li><li data-bio="intl:The American Academy of Ozonotherapy">The American Academy of Ozonotherapy</li><li data-bio="intl:World Institute of Pain">World Institute of Pain</li></ul>
+<h3>Qualifications</h3><ul class="checks"><li data-bio="cert:FIPP">FIPP — World Institute of Pain</li><li data-bio="cert:CIPS">CIPS — World Institute of Pain</li><li data-bio="cert:RMSK">RMSK — Alliance for Physician Certification &amp; Advancement (APCA)</li></ul>
 <h3>Translated into Korean</h3><ul class="checks"><li>Functional Atlas of the Human Fascial System (Carla Stecco)</li><li>Atlas of Ultrasound-Guided Procedures in Interventional Pain Management (Samer N. Narouze)</li><li>Ultrasound of the Musculoskeletal System (S. Bianchi, C. Martinoli)</li></ul>
 </div></div></section>
 <section class="sec sec--soft" aria-labelledby="h-v"><div class="wrap">
@@ -83,8 +83,8 @@
 <dl class="ft__info">
 <div><dt>Address</dt><dd>서울 강북구 도봉로 324 2층</dd></div>
 <div><dt>Call</dt><dd><a href="tel:029080035" data-track="tel"><span class="nw">+82-2-908-0035</span></a></dd></div>
-<div><dt>Director</dt><dd>정대관</dd></div>
-<div><dt>Business No.</dt><dd><span class="nw">210-91-85152</span></dd></div>
+<div><dt>Director</dt><dd data-ft="owner">정대관</dd></div>
+<div><dt>Business No.</dt><dd data-ft="biz"><span class="nw">210-91-85152</span></dd></div>
 </dl>
 <p class="ft__links"><a href="/jung-pain-demo/privacy/">Privacy policy (Korean)</a><a href="/jung-pain-demo/cost/">Fees (Korean)</a><a href="/jung-pain-demo/">한국어</a></p>
 <p class="ft__copy">© 정마취통증의학과의원</p>

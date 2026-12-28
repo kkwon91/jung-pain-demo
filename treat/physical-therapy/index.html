@@ -20,10 +20,10 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"MedicalWebPage","@id":"https://kkwon91.github.io/jung-pain-demo/treat/physical-therapy/#page","url":"https://kkwon91.github.io/jung-pain-demo/treat/physical-therapy/","name":"물리치료 — 상태에 맞춘 기기 치료","isPartOf":{"@id":"https://kkwon91.github.io/jung-pain-demo/#site"},"about":{"@id":"https://kkwon91.github.io/jung-pain-demo/#org"},"inLanguage":"ko"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://kkwon91.github.io/jung-pain-demo/"},{"@type":"ListItem","position":2,"name":"진료안내","item":"https://kkwon91.github.io/jung-pain-demo/treatment/"},{"@type":"ListItem","position":3,"name":"물리치료","item":"https://kkwon91.github.io/jung-pain-demo/treat/physical-therapy/"}]}]}</script>
 </head>
 <body class="has-act" data-page="/treat/physical-therapy/">
-<div class="pv" role="note"><div class="wrap"><span class="dot-run">홈페이지 <span class="nw">시안 ·</span> 2026-12-24 ·</span> <span class="pv__chip">빨간 표시</span><span class="dot-run">는 원장님 확인이 필요한 <span class="nw">곳입니다(누르면 할</span> 일이 보이고, 쪽 맨 아래에 <span class="nw">모아 두었습니다)</span> · 검색 노출 막음 ·</span> <a href="/jung-pain-demo/admin/">관리자</a></div></div>
+<div class="pv" role="note"><div class="wrap"><span class="dot-run">홈페이지 <span class="nw">시안 ·</span> 2026-12-28 ·</span> <span class="pv__chip">빨간 표시</span><span class="dot-run">는 원장님 확인이 필요한 <span class="nw">곳입니다(누르면 할</span> 일이 보이고, 쪽 맨 아래에 <span class="nw">모아 두었습니다)</span> · 검색 노출 막음 ·</span> <a href="/jung-pain-demo/admin/">관리자</a></div></div>
 <div class="topline"><div class="wrap topline__in">
 <a class="topline__hours" href="/jung-pain-demo/hours/"><b>진료시간</b> <span data-bind="hours-line"><span class="nw"><span class="dot-run"><span class="nw">월·화·목·금</span> 9–18시</span></span> · <span class="nw">수 14–20시</span> · <span class="nw">토 9–13시</span></span></a>
-<span class="topline__off"><span class="dot-run"><span class="nw">일·공휴일</span> 휴진</span></span>
+<span class="topline__off" data-bind="hours-off" data-open="일·공휴일 {v}"><span class="dot-run"><span class="nw">일·공휴일</span> 휴진</span></span>
 <a class="topline__tel" href="tel:029080035" data-track="tel">02-908-0035</a>
 <a class="topline__st" href="/jung-pain-demo/location/">수유역 4번 출구 앞</a>
 </div></div>
@@ -51,7 +51,7 @@
 <figure class="split__photo"><div class="photo-ask is-wide" role="img" aria-label="물리치료실 사진 자리"><p><b>물리치료실</b> <span class="nw">사진 자리</span></p><p><span class="pending" data-ask="11" data-n="2"><span class="dot-run">물리치료실 사진 <span class="nw">보내 주세요</span></span></span></p></div></figure>
 <div class="split__text">
 <h2 id="h-case" class="sec__title">이런 증상이 있으신가요? <span class="pending" data-ask="4" data-n="3">맞지 않는 줄 알려 주세요</span></h2>
-<ul class="checks"><li><span class="dot-run">주사치료 후에도 남은 <span class="nw">어깨·무릎의</span> <span class="nw">뻣뻣함과 결림</span></span></li><li><span class="dot-run">자주 뭉치고 결리는 <span class="nw">목·허리</span> 근육</span></li><li><span class="dot-run">삐거나 부딪힌 뒤 남은 <span class="nw">부기와 통증</span></span></li></ul>
+<ul class="checks" data-list="physical-therapy.cases"><li><span class="dot-run">주사치료 후에도 남은 <span class="nw">어깨·무릎의</span> <span class="nw">뻣뻣함과 결림</span></span></li><li><span class="dot-run">자주 뭉치고 결리는 <span class="nw">목·허리</span> 근육</span></li><li><span class="dot-run">삐거나 부딪힌 뒤 남은 <span class="nw">부기와 통증</span></span></li></ul>
 
 </div>
 </div>
@@ -81,14 +81,14 @@
 <section class="sec sec--line" aria-labelledby="h-caution">
 <div class="wrap narrow">
 <h2 id="h-caution" class="sec__title">주의사항 <span class="pending" data-ask="5" data-n="5">빠진 것 알려 주세요</span></h2>
-<ul class="caution"><li><span class="dot-run"><span class="nw">온열·냉각</span> 치료 중</span> <strong>뜨겁거나 너무 차갑게 느껴지시면</strong> <br class="pc"><strong>바로 <span class="nw"><span class="nw">말씀해 주세요.</span></span></strong></li><li>심장 박동기를 사용하시거나 임신 중이시면 <br class="pc">전기치료 전에 꼭 <span class="nw"><span class="nw">말씀해 주세요.</span></span></li></ul>
+<ul class="caution" data-list="physical-therapy.caution"><li><span class="dot-run"><span class="nw">온열·냉각</span> 치료 중</span> <strong>뜨겁거나 너무 차갑게 느껴지시면</strong> <br class="pc"><strong>바로 <span class="nw"><span class="nw">말씀해 주세요.</span></span></strong></li><li>심장 박동기를 사용하시거나 임신 중이시면 <br class="pc">전기치료 전에 꼭 <span class="nw"><span class="nw">말씀해 주세요.</span></span></li></ul>
 </div>
 </section>
 
 <section class="sec sec--line" aria-labelledby="h-cost">
 <div class="wrap narrow">
 <h2 id="h-cost" class="sec__title">비용 안내</h2>
-<p>물리치료는 항목에 따라 건강보험 적용 <span class="nw">여부가 다릅니다.</span><br><strong>비용은 치료 전에 먼저 <span class="nw"><span class="nw">알려 드립니다.</span></span></strong></p>
+<p data-edit="physical-therapy.cost">물리치료는 항목에 따라 건강보험 적용 <span class="nw">여부가 다릅니다.</span><br><strong>비용은 치료 전에 먼저 <span class="nw"><span class="nw">알려 드립니다.</span></span></strong></p>
 <a class="btn-line" href="/jung-pain-demo/cost/">비용 안내 자세히 보기</a>
 </div>
 </section>
@@ -108,10 +108,10 @@
 <footer class="ft"><div class="wrap">
 <p class="ft__name">정마취통증의학과의원</p>
 <dl class="ft__info">
-<div><dt>주소</dt><dd><span class="dot-run">서울 강북구 도봉로 324 <span class="nw">2층(번동, 글로리타워)</span></span></dd></div>
+<div><dt>주소</dt><dd data-ft="addr"><span class="dot-run">서울 강북구 도봉로 324 <span class="nw">2층(번동, 글로리타워)</span></span></dd></div>
 <div><dt>전화</dt><dd><a href="tel:029080035" data-track="tel"><span class="nw">02-908-0035</span></a></dd></div>
-<div><dt>대표자</dt><dd>정대관</dd></div>
-<div><dt>사업자등록번호</dt><dd><span class="nw">210-91-85152</span></dd></div>
+<div><dt>대표자</dt><dd data-ft="owner">정대관</dd></div>
+<div><dt>사업자등록번호</dt><dd data-ft="biz"><span class="nw">210-91-85152</span></dd></div>
 </dl>
 <p class="ft__links"><a href="/jung-pain-demo/privacy/">개인정보처리방침</a><a href="/jung-pain-demo/cost/">비급여 비용 안내</a><a href="/jung-pain-demo/faq/"><span class="dot-run">자주 <span class="nw">묻는 질문</span></span></a></p>
 <p class="ft__copy">© 정마취통증의학과의원</p>

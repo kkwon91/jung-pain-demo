@@ -24,10 +24,10 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://kkwon91.github.io/jung-pain-demo/zh/hours/#page","url":"https://kkwon91.github.io/jung-pain-demo/zh/hours/","name":"门诊时间与预约","isPartOf":{"@id":"https://kkwon91.github.io/jung-pain-demo/#site"},"about":{"@id":"https://kkwon91.github.io/jung-pain-demo/#org"},"inLanguage":"zh-Hans"}]}</script>
 </head>
 <body class="has-act" data-page="/zh/hours/">
-<div class="pv" role="note"><div class="wrap">홈페이지 시안 · 2026-12-24 · <span class="pv__chip">빨간 표시</span>는 원장님 확인이 필요한 곳입니다(누르면 할 일이 보이고, 쪽 맨 아래에 모아 두었습니다) · 검색 노출 막음 · <a href="/jung-pain-demo/admin/">관리자</a></div></div>
+<div class="pv" role="note"><div class="wrap">홈페이지 시안 · 2026-12-28 · <span class="pv__chip">빨간 표시</span>는 원장님 확인이 필요한 곳입니다(누르면 할 일이 보이고, 쪽 맨 아래에 모아 두었습니다) · 검색 노출 막음 · <a href="/jung-pain-demo/admin/">관리자</a></div></div>
 <div class="topline"><div class="wrap topline__in">
-<a class="topline__hours" href="/jung-pain-demo/zh/hours/"><b>门诊时间</b> <span><span class="nw">周一·周二·周四·周五 09:00–18:00</span> · <span class="nw">周三 14:00–20:00</span> · <span class="nw">周六 09:00–13:00</span></span></a>
-<span class="topline__off">周日·公休日休诊</span>
+<a class="topline__hours" href="/jung-pain-demo/zh/hours/"><b>门诊时间</b> <span data-bind="hours-line" data-days="周一,周二,周三,周四,周五,周六" data-sep="·"><span class="nw">周一·周二·周四·周五 09:00–18:00</span> · <span class="nw">周三 14:00–20:00</span> · <span class="nw">周六 09:00–13:00</span></span></a>
+<span class="topline__off" data-bind="hours-off" data-open="周日·公休日 {v}">周日·公休日休诊</span>
 <a class="topline__tel" href="tel:029080035" data-track="tel">+82-2-908-0035</a>
 <a class="topline__st" href="/jung-pain-demo/zh/location/">Suyu站 4号出口前</a>
 </div></div>
@@ -44,7 +44,7 @@
 </div></div>
 <div class="intl-band"><div class="wrap"><b>외국어 안내 쪽 시안</b> <span class="pending" data-ask="23" data-n="1">외국어 쪽 둘까요?</span> <span class="pending" data-ask="24" data-n="2">영문 이름 알려 주세요</span></div></div><main id="main">
 
-<div class="wrap"><header class="phead"><h1>门诊时间与预约</h1><p class="lead"><strong>周一至周六开诊。</strong>周三从14:00开诊至20:00。<strong>预约请打电话。</strong></p></header></div>
+<div class="wrap"><header class="phead"><h1>门诊时间与预约</h1><p class="lead" data-bind="hours-lead" data-changed="来院前请先看下面的门诊时间。&lt;strong&gt;预约请打电话。&lt;/strong&gt;"><strong>周一至周六开诊。</strong>周三从14:00开诊至20:00。<strong>预约请打电话。</strong></p></header></div>
 <section class="sec" aria-labelledby="h-h"><div class="wrap split">
 <div class="split__text"><h2 id="h-h" class="sec__title">门诊时间</h2><dl class="hours" data-bind="hours"><div data-day="mon" data-v="09:00–18:00"><dt>周一</dt><dd>09:00–18:00</dd></div><div data-day="tue" data-v="09:00–18:00"><dt>周二</dt><dd>09:00–18:00</dd></div><div data-day="wed" data-v="14:00–20:00"><dt>周三</dt><dd>14:00–20:00 <small>夜间门诊</small></dd></div><div data-day="thu" data-v="09:00–18:00"><dt>周四</dt><dd>09:00–18:00</dd></div><div data-day="fri" data-v="09:00–18:00"><dt>周五</dt><dd>09:00–18:00</dd></div><div data-day="sat" data-v="09:00–13:00"><dt>周六</dt><dd>09:00–13:00 <small>上午门诊</small></dd></div><div class="off" data-day="off" data-v="휴진"><dt>周日及公休日</dt><dd>休诊</dd></div><div class="ex" data-day="lunch" data-v="13:00–14:00"><dt>午休时间</dt><dd>13:00–14:00 <small>周一·周二·周四·周五</small></dd></div><div class="ex" data-day="lastCall" data-v="진료 종료 30분 전"><dt>挂号截止</dt><dd>门诊结束前30分钟</dd></div></dl></div>
 <div class="split__text"><h3>预约</h3><p><strong>电话预约: <a href="tel:029080035" data-track="tel"><span class="nw">+82-2-908-0035</span></a></strong></p><p>请携带身份证件（护照）以及在其他医院拍摄的影像或病历。</p></div>
@@ -60,8 +60,8 @@
 <dl class="ft__info">
 <div><dt>地址</dt><dd>서울 강북구 도봉로 324 2층</dd></div>
 <div><dt>电话</dt><dd><a href="tel:029080035" data-track="tel"><span class="nw">+82-2-908-0035</span></a></dd></div>
-<div><dt>院长</dt><dd>정대관</dd></div>
-<div><dt>营业执照号</dt><dd><span class="nw">210-91-85152</span></dd></div>
+<div><dt>院长</dt><dd data-ft="owner">정대관</dd></div>
+<div><dt>营业执照号</dt><dd data-ft="biz"><span class="nw">210-91-85152</span></dd></div>
 </dl>
 <p class="ft__links"><a href="/jung-pain-demo/privacy/">个人信息处理方针（韩文）</a><a href="/jung-pain-demo/cost/">费用说明（韩文）</a><a href="/jung-pain-demo/">한국어</a></p>
 <p class="ft__copy">© 정마취통증의학과의원</p>
