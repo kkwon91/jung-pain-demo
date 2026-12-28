@@ -67,7 +67,7 @@
 - [체외충격파는 어떤 통증에 시행하나요? | 정마취통증의학과의원](https://kkwon91.github.io/jung-pain-demo/faq/shockwave/): 체외충격파는 통증을 줄이고 손상된 조직의 회복을 돕는 비수술적 치료입니다. 어깨 석회성건염, 팔꿈치 통증, 족저근막염, 아킬레스건 통증 등에서 고려하며, 치료 여부와 횟수는 진찰 후 결정합니다.
 - [첫 진료는 어떻게 진행되나요? | 정마취통증의학과의원](https://kkwon91.github.io/jung-pain-demo/faq/first-visit/): 정마취통증의학과의원 첫 진료 순서: 증상을 자세히 듣고 진찰한 뒤, 필요하면 X-ray·초음파 검사로 통증의 원인을 파악하고 치료 방법을 안내합니다. 신분증과 다른 병원 기록을 챙겨 주세요.
 - [오시는 길 — 수유역 4번 출구 앞 | 정마취통증의학과의원](https://kkwon91.github.io/jung-pain-demo/location/): 정마취통증의학과의원 오시는 길. 서울 강북구 도봉로 324 2층(번동), 지하철 4호선 수유역 4번 출구 앞, 글로리타워 2층입니다. 건물 뒤편 기계식 주차장으로 들어오는 길을 약도로 안내합니다.
-- [개인정보처리방침 | 정마취통증의학과의원](https://kkwon91.github.io/jung-pain-demo/privacy/): 정마취통증의학과의원 개인정보처리방침. 홈페이지 문의 남기기로 받는 이름·연락처·문의 내용의 처리 목적과 보관 기간, 책임자를 알려 드립니다.
+- [개인정보처리방침 | 정마취통증의학과의원](https://kkwon91.github.io/jung-pain-demo/privacy/): 정마취통증의학과의원 개인정보처리방침. 홈페이지에서는 개인정보를 받지 않으며, 진료예약과 문의는 전화로 받습니다. 개인정보 보호 책임자를 알려 드립니다.
 
 ## 외국어 안내
 - [English](https://kkwon91.github.io/jung-pain-demo/en/) · [中文](https://kkwon91.github.io/jung-pain-demo/zh/) · [日本語](https://kkwon91.github.io/jung-pain-demo/ja/)

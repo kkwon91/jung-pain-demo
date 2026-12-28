@@ -3,7 +3,7 @@
   const KEY = 'jungpain.admin.v1', STATS = 'jungpain.stats.v1', SESSION = 'jungpain.admin.session', ROLE = 'jungpain.admin.role', REAL = 'jungpain.admin.real', STAFF = 'jungpain.staff';
   const BASE = document.querySelector('script[src*="/assets/admin.js"]').getAttribute('src').split('/assets/admin.js')[0];
   const SITE = location.origin + BASE;
-  const SEED = JSON.parse(document.getElementById('seed').textContent);
+  const SEED = JSON.parse(document.getElementById('seed').textContent), ASK = SEED.askForm;
   const OPS = window.JP || null;
   if (OPS) OPS.state.hours0 = Object.fromEntries(SEED.hourRows.map((r) => [r.key, r.v]));
   const app = document.getElementById('app');
@@ -170,14 +170,14 @@
   }
   const MENU = [
     ['', [['dash', '대시보드']]],
-    ['고객', [['inquiries', '상담 신청'], ['notify', '알림 설정']]],
+    ['고객', ASK ? [['inquiries', '상담 신청'], ['notify', '알림 설정']] : []],
     ['콘텐츠', [['guide', '건강가이드'], ['bio', '원장 약력']]],
     ['분석', [['monitor', '검색·유입'], ['links', '홍보 링크']]],
     ['홈페이지 설정', [['care', '진료 페이지'], ['hero', '첫 화면'], ['popup', '팝업'], ['nonpay', '비급여'], ['hours', '진료시간'], ['footer', '푸터'], ['growthax', '외부 연동(그로스AX)'], ['edit', '문구 수정'], ['log', '변경 기록']]],
   ];
   const EDITOR = ['guide'];
   const ALIAS = { inbox: 'inquiries', stats: 'monitor', drafts: 'guide', closure: 'popup' };
-  const newCount = (d) => (d.inquiries || []).filter((q) => q.status === '신규').length;
+  const newCount = (d) => (ASK ? d.inquiries || [] : []).filter((q) => q.status === '신규').length;
   const allPosts = (d) => (OPS ? [] : DRAFTS).map((x) => Object.assign({}, x, (d.posts || []).find((p) => p.id === x.id))).concat((d.posts || []).filter((p) => p.own));
   const waiting = (d) => allPosts(d).filter((p) => p.status !== 'pub' && p.status !== 'hold');
   function shell(view, title, lead, inner) {
@@ -189,7 +189,7 @@
         return items.length ? (g[0] ? '<p>' + g[0] + '</p>' : '') + items.map((m) => '<a href="#' + m[0] + '"' + (m[0] === view ? ' aria-current="page"' : '') + '>' + m[1] + (badge[m[0]] ? '<i>' + badge[m[0]] + '</i>' : '') + '</a>').join('') : '';
       }).join('') +
       '<div class="a-who"><span>' + roleName() + ' 계정' + (OPS && OPS.who() ? '<br>' + esc(OPS.who()) : '') + '</span>' + (OPS && OPS.role() === 'editor' ? '' : '<button type="button" id="role">' + (ed ? '관리자 화면으로' : '편집자 화면 보기') + '</button>') + '<button type="button" id="logout">로그아웃</button></div></nav></aside>' +
-      '<div class="a-body"><div class="a-top"><span>개인정보 취급 화면 — 외부 공유·캡처 주의</span><a href="' + BASE + '/" target="_blank" rel="noopener">사이트 보기 ↗</a></div>' +
+      '<div class="a-body"><div class="a-top"><span>' + (ASK ? '개인정보 취급 화면' : '병원 관리 화면') + ' — 외부 공유·캡처 주의</span><a href="' + BASE + '/" target="_blank" rel="noopener">사이트 보기 ↗</a></div>' +
       '<main class="a-main"><h1>' + title + '</h1><p class="a-lead">' + lead + '</p>' + (OPS ? '<div id="opsbar"></div>' : '') + inner + (OPS ? '' : '<p class="a-demo">시안 — 바꾼 내용은 이 브라우저에만 저장됩니다.</p>') + '</main></div></div>';
     const bye = () => { if (OPS) OPS.logout(); sessionStorage.removeItem(SESSION); sessionStorage.removeItem(ROLE); location.hash = ''; keysOff(); loginView(); };
     $('#logout').onclick = () => leave(() => { if (OPS && OPS.busy()) confirmBox('아직 서버에 저장하지 못한 내용이 있습니다.\n지금 나가면 사라집니다. 나갈까요?', bye); else bye(); });
@@ -260,11 +260,11 @@
   function dashView() {
     const d = load(), per = dashView.per || '7', D = days();
     const pick = per === '1' ? D.slice(-1) : per === 'y' ? D.slice(-2, -1) : per === 'all' ? D : D.slice(-per);
-    const todo = [['상담 연락 대기', newCount(d), 'inquiries', '새로 들어와 아직 전화하지 않은 신청'], ['글 승인 대기', waiting(d).length, 'guide', '원장님이 읽고 승인하면 실리는 글', waiting(d).length && waiting(d).every((p) => !p.own) ? ' <span class="ex">예시</span>' : ''], ['검수 대기', SEED.asks.length, 'asks', '홈페이지에 빨간 표시가 남은 곳']];
+    const todo = (ASK ? [['상담 연락 대기', newCount(d), 'inquiries', '새로 들어와 아직 전화하지 않은 신청']] : []).concat([['글 승인 대기', waiting(d).length, 'guide', '원장님이 읽고 승인하면 실리는 글', waiting(d).length && waiting(d).every((p) => !p.own) ? ' <span class="ex">예시</span>' : ''], ['검수 대기', SEED.asks.length, 'asks', '홈페이지에 빨간 표시가 남은 곳']]);
     const pos = top(D.slice(-7), 'pos', 6), posMax = pos.length ? pos[0][1] : 1;
     shell('dash', '대시보드', '오늘 하실 일과 홈페이지 이용 현황입니다.',
-      card('처리할 일', '<div class="a-todo">' + todo.map((t) => '<div><span>' + t[0] + (t[4] || '') + '</span><b>' + t[1] + '<small>건</small></b><p>' + t[3] + '</p><a href="#' + t[2] + '">전체 보기</a></div>').join('') + '</div>') +
-      card('이용 현황' + ex(), realSwitch() + tabs(PERIOD, per, 'per') + '<div class="a-kpi a-kpi--5">' + [['방문', 'visit'], ['본 쪽 수', 'view'], ['전화 누름', 'tel'], ['길찾기 누름', 'map'], ['상담 신청', 'lead']].map((x) => '<div><span>' + x[0] + '</span><b>' + num(sum(pick, x[1])) + '</b></div>').join('') + '</div>') +
+      card('처리할 일', '<div class="a-todo' + (ASK ? '' : ' a-todo--2') + '">' + todo.map((t) => '<div><span>' + t[0] + (t[4] || '') + '</span><b>' + t[1] + '<small>건</small></b><p>' + t[3] + '</p><a href="#' + t[2] + '">전체 보기</a></div>').join('') + '</div>') +
+      card('이용 현황' + ex(), realSwitch() + tabs(PERIOD, per, 'per') + '<div class="a-kpi' + (ASK ? ' a-kpi--5' : '') + '">' + [['방문', 'visit'], ['본 쪽 수', 'view'], ['전화 누름', 'tel'], ['길찾기 누름', 'map']].concat(ASK ? [['상담 신청', 'lead']] : []).map((x) => '<div><span>' + x[0] + '</span><b>' + num(sum(pick, x[1])) + '</b></div>').join('') + '</div>') +
       card('전화 단추를 누른 자리 <span class="mute">최근 7일</span>' + ex(), pos.length ? '<div class="a-bars">' + pos.map((x) => '<div><span>' + esc(x[0]) + '</span><i style="width:' + Math.max(2, (x[1] / posMax) * 100).toFixed(0) + '%"></i><b>' + x[1] + '</b></div>').join('') + '</div>' : '<p class="mute">아직 누른 기록이 없습니다.</p>') +
       card('홈페이지 고치기', '<div class="a-quick">' + [['care', '진료 페이지'], ['hero', '첫 화면'], ['popup', '팝업'], ['nonpay', '비급여'], ['hours', '진료시간'], ['footer', '푸터']].map((x) => '<a href="#' + x[0] + '">' + x[1] + '</a>').join('') + '</div>'));
     bindReal(); $$('[data-per]').forEach((b) => { b.onclick = () => { dashView.per = b.dataset.per; dashView(); }; });
@@ -457,7 +457,7 @@
       const G = AI_EX[0], ar = (x) => (real ? MIS : x[0] + ' → <b>' + x[1] + '</b>');
       const d14 = D.slice(-14), max = Math.max(1, ...d14.map((x) => x.visit || 0));
       return '<p class="a-say">' + line + E + '</p>' +
-        '<div class="a-kpi">' + [['사이트 방문', num(V), chg(V, Vp, '회')], ['검색으로 온 방문', num(se(cur)), chg(se(cur), se(prev), '회')], ['챗GPT 추천율', real ? MIS : Math.round((G[5][1] / G[1]) * 100) + '%', real ? MIS : chg(G[5][1], G[5][0], '번')], ['상담 신청', num(sum(cur, 'lead')), chg(sum(cur, 'lead'), sum(prev, 'lead'))]].map((k) => '<div><span>' + k[0] + E + '</span><b>' + k[1] + '</b><small>지난주 대비 ' + k[2] + '</small></div>').join('') + '</div>' +
+        '<div class="a-kpi">' + [['사이트 방문', num(V), chg(V, Vp, '회')], ['검색으로 온 방문', num(se(cur)), chg(se(cur), se(prev), '회')], ['챗GPT 추천율', real ? MIS : Math.round((G[5][1] / G[1]) * 100) + '%', real ? MIS : chg(G[5][1], G[5][0], '번')], ASK ? ['상담 신청', num(sum(cur, 'lead')), chg(sum(cur, 'lead'), sum(prev, 'lead'))] : ['전화 누름', num(sum(cur, 'tel')), chg(sum(cur, 'tel'), sum(prev, 'tel'), '번')]].map((k) => '<div><span>' + k[0] + E + '</span><b>' + k[1] + '</b><small>지난주 대비 ' + k[2] + '</small></div>').join('') + '</div>' +
         card('AI 답에 나온 정도' + E, table(['AI', ['채택', 'num'], ['인용', 'num'], ['추천', 'num']], AI_EX.map((x) => '<tr><td>' + x[0] + '</td><td class="num">' + ar(x[3]) + '</td><td class="num">' + ar(x[4]) + '</td><td class="num">' + ar(x[5]) + '</td></tr>').join('')) + '<p class="a-note">환자 질문 15개를 물어 지난주 → 이번 주로 셉니다. 채택은 AI가 우리 쪽을 읽은 것, 인용은 답에 우리 링크가 붙은 것, 추천은 병원 이름을 권한 것입니다.</p>') +
         card('지금 볼 것' + E, '<p>' + (real ? '아직 판단할 만큼 기록이 쌓이지 않았습니다.' : '‘체외충격파 비용’ 질문에서 AI가 우리 쪽을 읽고도 다른 곳을 인용합니다. <a href="#nonpay">비급여</a>에 금액을 넣으면 답에 쓸 숫자가 생깁니다.') + '</p>') +
         card('하루 방문 <span class="mute">14일</span>' + E, '<div class="a-days" role="img" aria-label="최근 14일 하루 방문">' + d14.map((x) => '<div title="' + x.d + '"><b>' + (x.off ? '' : x.visit) + '</b><i style="height:' + (x.off ? 0 : Math.max(2, (x.visit / max) * 100)).toFixed(0) + 'px"></i><span>' + +x.d.slice(8) + '</span></div>').join('') + '</div>' +
@@ -469,9 +469,9 @@
       const V = sum(cur, 'visit'), f3 = (sum(cur, 'tel') || 0) + (sum(cur, 'map') || 0);
       return card('들어온 경로' + E, table(cmpHead('경로'), SRC.map((x) => cmpRow(x[1], sum(cur, 'src', x[0]), sum(prev, 'src', x[0]), '회')).join('') + cmpRow('<b>합계</b>', V, sum(prev, 'visit'), '회'))) +
         card('검색어별 유입 <span class="mute">최근 7일</span>' + E, table(['검색어', ['들어온 방문', 'num']], real ? empty(2, MIS + (OPS ? ' — 구글 서치콘솔과 네이버 서치어드바이저를 아직 잇지 않았습니다.' : ' — 구글 서치콘솔과 네이버 서치어드바이저를 이은 뒤 채워집니다.')) : KW_EX.map((k) => '<tr><td>' + k[0] + '</td><td class="num">' + k[1] + '</td></tr>').join(''))) +
-        card('전화·길찾기·상담' + E, table(cmpHead('무엇'), cmpRow('상담 신청', sum(cur, 'lead'), sum(prev, 'lead')) + cmpRow('전화 누름', sum(cur, 'tel'), sum(prev, 'tel'), '번') + cmpRow('길찾기 누름', sum(cur, 'map'), sum(prev, 'map'), '번')) + (V ? '<p class="a-note">방문 ' + V.toLocaleString() + '회 가운데 전화나 길찾기를 누른 것은 ' + f3 + '번입니다.</p>' : '')) +
+        card((ASK ? '전화·길찾기·상담' : '전화·길찾기') + E, table(cmpHead('무엇'), (ASK ? cmpRow('상담 신청', sum(cur, 'lead'), sum(prev, 'lead')) : '') + cmpRow('전화 누름', sum(cur, 'tel'), sum(prev, 'tel'), '번') + cmpRow('길찾기 누름', sum(cur, 'map'), sum(prev, 'map'), '번')) + (V ? '<p class="a-note">방문 ' + V.toLocaleString() + '회 가운데 전화나 길찾기를 누른 것은 ' + f3 + '번입니다.</p>' : '')) +
         card('날짜별 방문 <span class="mute">30일</span>' + E, '<svg class="a-chart" viewBox="0 0 ' + W + ' ' + (H + 4) + '" role="img" aria-label="최근 30일 방문과 전화 누름"><line x1="0" y1="' + H + '" x2="' + W + '" y2="' + H + '" stroke="#CDD2D8"/><polyline fill="none" stroke="#405050" stroke-width="2" points="' + pts('visit') + '"/><polyline fill="none" stroke="#111418" stroke-width="1.5" stroke-dasharray="4 3" points="' + pts('tel') + '"/></svg><p class="a-legend"><i class="l1"></i>방문 <i class="l2"></i>전화 누름</p>' +
-          table(['날짜', ['방문', 'num'], ['본 쪽 수', 'num'], ['전화', 'num'], ['길찾기', 'num'], ['상담', 'num']], d30.slice().reverse().map((x) => '<tr><td class="nowrap">' + x.d.replace(/-/g, '.') + '</td>' + ['visit', 'view', 'tel', 'map', 'lead'].map((k) => '<td class="num">' + num(x.off && !(k === 'lead' && x.lead) ? null : x[k]) + '</td>').join('') + '</tr>').join(''), 'a-tight'));
+          table(['날짜', ['방문', 'num'], ['본 쪽 수', 'num'], ['전화', 'num'], ['길찾기', 'num']].concat(ASK ? [['상담', 'num']] : []), d30.slice().reverse().map((x) => '<tr><td class="nowrap">' + x.d.replace(/-/g, '.') + '</td>' + ['visit', 'view', 'tel', 'map'].concat(ASK ? ['lead'] : []).map((k) => '<td class="num">' + num(x.off && !(k === 'lead' && x.lead) ? null : x[k]) + '</td>').join('') + '</tr>').join(''), 'a-tight'));
     }, ai: () => {
       const tot = [2, 3, 4, 5].map((k) => AI_EX.reduce((t, x) => t + (k === 2 ? x[2] : x[k][1]), 0)), asked = 45;
       return card('네 단계' + E, '<div class="a-bars">' + STEP.map((s, i) => '<div><span>' + s + '</span><i style="width:' + (real ? 0 : ((tot[i] / asked) * 100).toFixed(0)) + '%"></i><b>' + (real ? MIS : tot[i] + '번') + '</b></div>').join('') + '</div><p class="a-note">' + (OPS ? '재기 시작하면 ' : '') + '세 AI에 환자 질문 15개씩, 모두 45번 묻습니다. 검색은 AI가 답하려고 검색을 돌린 횟수, 그 뒤는 우리 쪽을 읽고, 링크를 붙이고, 병원을 권한 횟수입니다.</p>') +
@@ -499,10 +499,10 @@
     const d = load(), list = d.links || []; let s; try { s = JSON.parse(localStorage.getItem(STATS) || '{}'); } catch (e) { s = {}; }
     const vis = (c) => (OPS ? ((OPS.state.stats || {}).days || []).reduce((t, x) => t + ((x.link || {})[c] || 0), 0) : Object.keys(s).reduce((t, k) => t + ((s[k].link || {})[c] || 0), 0)), got = (c) => (d.inquiries || []).filter((q) => q.link === c && q.status !== '스팸').length;
     const pg = paged('links', list);
-    shell('links', '홍보 링크', '블로그·인스타그램·문자에 걸 링크를 만들면, 그 링크로 온 방문과 상담 신청을 따로 셉니다.',
+    shell('links', '홍보 링크', '블로그·인스타그램·문자에 걸 링크를 만들면, 그 링크로 온 방문' + (ASK ? '과 상담 신청' : '') + '을 따로 셉니다.',
       '<form id="kf" class="a-card a-inline" data-dirty><label class="a-field"><span>이름</span><input name="name" maxlength="40" required value="' + esc(linksView.typed) + '" placeholder="예: 1월 블로그 허리 글"></label><label class="a-field"><span>걸 곳</span><select name="ch">' + WHERE.map((w) => '<option value="' + w[0] + '">' + w[1] + '</option>').join('') + '</select></label><label class="a-field"><span>들어갈 쪽</span><select name="page">' + pageOpts('/') + '</select></label><button class="a-btn" type="submit">링크 만들기</button></form>' +
-      table(['이름', '걸 곳', '들어갈 쪽', '링크', ['방문', 'num'], ['접수', 'num'], '관리'], pg.rows.map((l) => '<tr data-c="' + l.code + '"><td>' + esc(l.name) + '</td><td>' + (WHERE.find((w) => w[0] === l.ch) || ['', ''])[1] + '</td><td>' + esc(pageName(l.page)) + '</td><td class="a-url">' + esc(linkUrl(l)) + '</td><td class="num">' + vis(l.code) + '</td><td class="num">' + got(l.code) + '</td><td class="nowrap"><button type="button" class="a-x" data-cp>복사</button> <button type="button" class="a-x" data-rm>빼기</button></td></tr>').join('') || empty(7, '아직 만든 링크가 없습니다.'), 'a-lk') + pg.html +
-      '<p class="a-note">접수는 링크로 들어온 뒤 30일 안에 남긴 신청까지 셉니다.' + (OPS ? ' 방문은 최근 180일을 셉니다.' : ' 시안에서는 이 브라우저로 누른 것만 세고, <a href="#monitor/link">검색·유입 › 점검·연동</a>에서 ‘방문으로 세지 않음’을 끄면 시험해 볼 수 있습니다.') + '</p>');
+      table(['이름', '걸 곳', '들어갈 쪽', '링크', ['방문', 'num']].concat(ASK ? [['접수', 'num']] : [], '관리'), pg.rows.map((l) => '<tr data-c="' + l.code + '"><td>' + esc(l.name) + '</td><td>' + (WHERE.find((w) => w[0] === l.ch) || ['', ''])[1] + '</td><td>' + esc(pageName(l.page)) + '</td><td class="a-url">' + esc(linkUrl(l)) + '</td><td class="num">' + vis(l.code) + '</td>' + (ASK ? '<td class="num">' + got(l.code) + '</td>' : '') + '<td class="nowrap"><button type="button" class="a-x" data-cp>복사</button> <button type="button" class="a-x" data-rm>빼기</button></td></tr>').join('') || empty(ASK ? 7 : 6, '아직 만든 링크가 없습니다.'), 'a-lk') + pg.html +
+      '<p class="a-note">' + (ASK ? '접수는 링크로 들어온 뒤 30일 안에 남긴 신청까지 셉니다.' : '') + (OPS ? ' 방문은 최근 180일을 셉니다.' : ' 시안에서는 이 브라우저로 누른 것만 세고, <a href="#monitor/link">검색·유입 › 점검·연동</a>에서 ‘방문으로 세지 않음’을 끄면 시험해 볼 수 있습니다.') + '</p>');
     bindPager('links');
     $('#kf').name.oninput = (e) => { linksView.typed = e.target.value.trim(); };
     $('#kf').onsubmit = (e) => { e.preventDefault(); const f = e.target, name = clean(f.name.value, 40); if (!name) return; const r = put('홍보 링크 만듦 · ' + name, 'links', null, [{ code: 'k' + Date.now().toString(36).slice(-5), name, ch: f.ch.value, page: f.page.value, t: new Date().toISOString() }].concat(list)); if (r === false) return; linksView.typed = ''; linksView(); toast('링크를 만들었습니다'); };
@@ -721,11 +721,11 @@
   function growthaxOps() {
     const L = growthaxOps.keys, st = { on: '<span class="ok">쓰는 중</span>', off: '<span class="mute">끔</span>', expired: '<span class="mute">기한 지남</span>' }, day = (t) => (t ? esc(fmt(t).slice(0, 10)) : '');
     if (!growthaxOps.at || Date.now() - growthaxOps.at > 30000) { growthaxOps.at = Date.now(); OPS.admin('gxKeyList').then((r) => { growthaxOps.keys = r.keys; if (location.hash === '#growthax') growthaxOps(); }, () => { growthaxOps.at = 0; toast('열쇠 목록을 불러오지 못했습니다.'); }); }
-    shell('growthax', '외부 연동(그로스AX)', '홈페이지를 관리하는 그로스AX가 방문·접수 숫자를 읽을 때 쓰는 열쇠입니다. 숫자를 읽기만 하고 홈페이지는 고치지 못합니다.',
+    shell('growthax', '외부 연동(그로스AX)', '홈페이지를 관리하는 그로스AX가 방문' + (ASK ? '·접수' : '') + ' 숫자를 읽을 때 쓰는 열쇠입니다. 숫자를 읽기만 하고 홈페이지는 고치지 못합니다.',
       (growthaxOps.raw ? '<section class="a-card"><h2>새 열쇠</h2><p>이 열쇠는 지금만 보입니다. 이 화면을 떠나면 다시 볼 수 없으니 먼저 복사해 주세요.</p><p class="a-key" id="rawkey">' + esc(growthaxOps.raw) + '</p><p>주소 <span class="a-key">' + esc(OPS.url + 's/' + OPS.site) + '</span></p><p class="a-row">' + btn('열쇠 복사', 'id="kcp"') + btn('닫기', 'id="kcl"', 1) + '</p></section>' : '') +
       card('열쇠', table([['번호', 'num'], '이름', '권한', '상태', '마지막 사용', '만든 날', '끝나는 날', '관리'], (L || []).map((k, i) => '<tr data-key="' + k.id + '"><td class="num">' + (i + 1) + '</td><td>' + esc(k.name) + '</td><td>숫자 읽기</td><td>' + st[k.state] + '</td><td class="nowrap">' + (k.used ? esc(fmt(k.used)) : '아직') + '</td><td class="nowrap">' + day(k.at) + '</td><td class="nowrap">' + (day(k.expires) || '없음') + '</td><td>' + (k.state === 'on' ? '<button type="button" class="a-x" data-koff>끄기</button>' : '') + '</td></tr>').join('') || empty(8, L ? '아직 만든 열쇠가 없습니다.' : '불러오는 중')) +
         '<form id="xf" class="a-inline"><label class="a-field"><span>이름</span><input name="name" maxlength="40" required placeholder="예: 그로스AX 방문 통계"></label><label class="a-field"><span>쓰는 기간</span><select name="days"><option value="365">1년</option><option value="0">정하지 않음</option></select></label><button class="a-btn" type="submit">새 열쇠 만들기</button></form>') +
-      card('읽어 가는 숫자', table(['숫자', '내용'], '<tr><td>방문</td><td>날짜·쪽·들어온 경로별 방문 수와 본 쪽 수</td></tr><tr><td>상담 신청</td><td>날짜·상태별 건수. 스팸은 뺍니다</td></tr><tr><td>전화 누름</td><td>날짜·쪽별 횟수</td></tr>') + '<p class="a-note">신청하신 분의 이름·연락처·문의 내용은 나가지 않습니다.</p>'));
+      card('읽어 가는 숫자', table(['숫자', '내용'], '<tr><td>방문</td><td>날짜·쪽·들어온 경로별 방문 수와 본 쪽 수</td></tr>' + (ASK ? '<tr><td>상담 신청</td><td>날짜·상태별 건수. 스팸은 뺍니다</td></tr>' : '') + '<tr><td>전화 누름</td><td>날짜·쪽별 횟수</td></tr>') + (ASK ? '<p class="a-note">신청하신 분의 이름·연락처·문의 내용은 나가지 않습니다.</p>' : '')));
     const ask = (op, x, ok) => OPS.admin(op, x).then((r) => { growthaxOps.at = 0; if (location.hash !== '#growthax') return; ok(r); growthaxOps(); }, (e) => toast(e.message === 'many' ? '쓰는 열쇠는 열 개까지 만들 수 있습니다. 안 쓰는 것을 꺼 주세요.' : '하지 못했습니다. 잠시 뒤 다시 해 주세요.'));
     $('#xf').onsubmit = (e) => { e.preventDefault(); const f = e.target, name = clean(f.name.value, 40); if (name) ask('gxKeyNew', { name, days: +f.days.value }, (r) => { growthaxOps.raw = r.key; }); };
     $$('[data-koff]').forEach((b) => { b.onclick = () => confirmBox('이 열쇠를 끌까요?\n끄면 바로 숫자를 읽지 못하고, 다시 켤 수 없습니다.', () => ask('gxKeyOff', { id: +b.closest('tr').dataset.key }, () => {})); });
@@ -733,9 +733,9 @@
   }
   function growthaxView() {
     if (OPS) { growthaxOps(); return; }
-    shell('growthax', '외부 연동(그로스AX)', '그로스AX가 이 홈페이지의 방문·접수 숫자를 읽고 글 초안을 보낼 때 쓰는 열쇠를 관리합니다.',
+    shell('growthax', '외부 연동(그로스AX)', '그로스AX가 이 홈페이지의 방문' + (ASK ? '·접수' : '') + ' 숫자를 읽고 글 초안을 보낼 때 쓰는 열쇠를 관리합니다.',
       card('열쇠', table(['번호', '이름', '권한', '상태', '마지막 사용', '만든 날', '관리'], empty(7, '아직 만든 열쇠가 없습니다.')) + '<p class="a-row">' + btn('새 열쇠 만들기', 'disabled') + '<span class="mute">시안에는 서버가 없어 만들 수 없습니다. 운영 주소로 옮긴 뒤 여기서 직접 만듭니다.</span></p>') +
-      card('권한', table(['권한', '할 수 있는 일'], '<tr><td>숫자 읽기</td><td>방문, 접수 건수, 검색·AI 답 숫자를 읽음. 신청하신 분의 이름·연락처·문의 내용은 읽을 수 없음</td></tr><tr><td>초안 보내기</td><td>건강가이드에 글 초안을 승인 대기로 넣음. 바로 싣지는 못함</td></tr>')) +
+      card('권한', table(['권한', '할 수 있는 일'], '<tr><td>숫자 읽기</td><td>' + (ASK ? '방문, 접수 건수, 검색·AI 답 숫자를 읽음. 신청하신 분의 이름·연락처·문의 내용은 읽을 수 없음' : '방문과 누름, 검색·AI 답 숫자를 읽음') + '</td></tr><tr><td>초안 보내기</td><td>건강가이드에 글 초안을 승인 대기로 넣음. 바로 싣지는 못함</td></tr>')) +
       card('최근 그로스AX 변경 기록', table(['때', '한 일', '열쇠'], empty(3, '아직 기록이 없습니다.'))));
   }
   function editView() {
@@ -828,7 +828,7 @@
     if (OPS && location.hash !== '#growthax') growthaxOps.raw = '';
     const m = decodeURIComponent(location.hash.slice(1)).split('/'); let v = ALIAS[m[0]] || m[0];
     if (role() === 'editor' && !EDITOR.includes(v)) v = 'guide';
-    if (!VIEWS[v]) v = 'dash';
+    if (!VIEWS[v] || (!ASK && (v === 'inquiries' || v === 'notify'))) v = 'dash';
     const same = render.last === location.hash; VIEWS[v](m[1]); if (!same) window.scrollTo(0, 0); render.last = location.hash;
   }
   window.addEventListener('hashchange', () => {

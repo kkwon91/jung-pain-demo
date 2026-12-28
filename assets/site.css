@@ -413,6 +413,7 @@ body[data-page="/"] .topline { display: none; }
 .ask .btn { justify-self: start; }
 .ask__msg { font-weight: 600; min-height: 1.5em; scroll-margin-bottom: 96px; }
 .ask { padding-bottom: 8px; }
+.legal { padding-bottom: 56px; }
 .legal h2 { font-size: 19px; margin: 26px 0 6px; }
 .intl-band { background: var(--soft); border-bottom: 1px solid var(--line); font-size: 14.5px; color: var(--sub); }
 .intl-band .wrap { padding-top: 9px; padding-bottom: 9px; }

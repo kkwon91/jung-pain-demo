@@ -117,6 +117,7 @@ fieldset.a-card { min-width: 0; }
 .a-pager button { font: inherit; font-size: 14px; min-width: 32px; height: 32px; border: 1px solid var(--line2); border-radius: var(--r); background: #fff; cursor: pointer; }
 .a-pager button[aria-current] { background: var(--ink); color: #fff; border-color: var(--ink); }
 .a-todo { display: grid; grid-template-columns: repeat(3, 1fr); }
+.a-todo--2 { grid-template-columns: repeat(2, 1fr); }
 .a-todo > div { padding: 2px 20px; }
 .a-todo > div:first-child { padding-left: 0; }
 .a-todo > div + div { border-left: 1px solid var(--line); }
