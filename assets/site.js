@@ -293,9 +293,10 @@
   }
   if (d.nonpay) {
     $$('[data-bind="nonpay"] tbody').forEach(function (tb) {
-      tb.innerHTML = d.nonpay.filter(function (r) { return r.pub !== false; }).map(function (r) {
-        return '<tr><th scope="row">' + esc(r.item) + '</th><td>' + esc(r.unit) + '</td><td class="num">' + (r.price ? esc(r.price) : '<span class="pending">금액 알려 주세요</span>') + '</td><td>' + esc(r.note) + (r.date ? (r.note ? ' · ' : '') + esc(r.date.replace(/-/g, '.')) + ' 기준' : '') + '</td></tr>';
-      }).join('') || '<tr><td colspan="4">지금 올린 비급여 항목이 없습니다.</td></tr>';
+      var doc = tb.parentNode.hasAttribute('data-doc');
+      tb.innerHTML = d.nonpay.filter(function (r) { return r.pub !== false && doc === (r.cat ? r.cat === '제증명수수료' : /증명|진단서|소견서|확인서|사본|영상 복사/.test(r.item)); }).map(function (r) {
+        return '<tr><th scope="row">' + esc(r.item) + '</th><td class="num">' + (r.price ? esc(r.price).replace('~', '~<wbr>') : '<span class="pending">금액 알려 주세요</span>') + '</td><td>' + [esc(r.unit), esc(r.note), r.date ? esc(r.date.replace(/-/g, '.')) + ' 기준' : ''].filter(Boolean).join(' · ') + '</td></tr>';
+      }).join('') || '<tr><td colspan="3">지금 올린 비급여 항목이 없습니다.</td></tr>';
     });
   }
   var pub = (d.posts || []).filter(function (p) { return p.pub; }).map(function (p) { return p.pub; });
