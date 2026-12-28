@@ -339,6 +339,7 @@ body[data-page="/"] .topline { display: none; }
 .majors h3 { margin: 0; font-size: 21px; }
 .majors p { margin-top: 10px; }
 .majors__ways { font-weight: 700; }
+.majors__cases { margin-top: 6px; font-size: 15px; }
 .majors__go { margin-top: auto; padding: 14px 0 6px; font-weight: 700; color: var(--accent); text-decoration: none; }
 .majors__go:hover { text-decoration: underline; }
 .ways { margin: 18px 0; border-top: 1px solid var(--ink); }
@@ -368,7 +369,7 @@ body[data-page="/"] .topline { display: none; }
 .eq__cap b { font-size: 18px; }
 .eq__m { font-size: 14.5px; color: var(--sub); }
 .eq__use { font-size: 15.5px; }
-@media (max-width: 1279px) { .eq__note br.pc { display: none; } }
+@media (max-width: 1279px) { .eq__note br.pc, .majors p br.pc { display: none; } }
 .eq__note { margin-top: 6px; font-size: 15.5px; line-height: 1.7; color: var(--sub); }
 .eq__cap .pending { align-self: flex-start; margin-top: 4px; }
 .tablewrap { overflow-x: auto; }
