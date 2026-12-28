@@ -372,12 +372,12 @@ body[data-page="/"] .topline { display: none; }
 .eq__note { margin-top: 6px; font-size: 15.5px; line-height: 1.7; color: var(--sub); }
 .eq__cap .pending { align-self: flex-start; margin-top: 4px; }
 .tablewrap { overflow-x: auto; }
-.np { width: 100%; border-collapse: collapse; font-size: 16.5px; min-width: 560px; }
+.np { width: 100%; max-width: 780px; border-collapse: collapse; font-size: 16.5px; }
+.np__note { display: block; margin-top: 2px; font-size: 15px; font-weight: 400; color: var(--sub); }
 .np th, .np td { text-align: left; padding: 13px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
 .np thead th { border-top: 2px solid var(--ink); border-bottom: 1px solid var(--ink); font-size: 15px; color: var(--sub); font-weight: 600; }
 .np tbody th { font-weight: 700; }
 .np .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-@media (min-width: 768px) { .np { table-layout: fixed; } .np th:nth-child(1) { width: 44%; } .np th:nth-child(2) { width: 24%; } .np th:last-child, .np td:last-child { padding-left: 36px; } }
 .faq__item { padding: 22px 0; border-bottom: 1px solid var(--line); }
 .faq__item:first-child { border-top: 2px solid var(--ink); }
 .faq__item h3 { margin: 0 0 8px; font-size: 19px; }
@@ -460,14 +460,10 @@ body.is-edit [data-edit].is-changed { outline-color: var(--accent); }
 @media (max-width: 767px) {
   :root { --gut: 20px; }
   br.pc { display: none; }
-  .np { min-width: 0; }
   .np thead { display: none; }
   .np tbody tr:first-child { border-top: 2px solid var(--ink); }
-  .np tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; row-gap: 2px; padding: 12px 0; border-bottom: 1px solid var(--line); }
-  .np th, .np td { border: 0; padding: 0; }
-  .np tbody th { grid-column: 1; grid-row: 1; }
-  .np td.num { grid-column: 2; grid-row: 1 / span 2; align-self: center; white-space: normal; max-width: min(150px, 40vw); }
-  .np td:last-child { grid-column: 1; grid-row: 2; font-size: 15px; color: var(--sub); }
+  .np tbody th, .np td { padding: 12px 0; }
+  .np td.num { padding-left: 12px; white-space: normal; width: 40%; vertical-align: middle; }
   body { font-size: 16px; }
   .topline { font-size: 14px; }
   .topline { font-size: 13.5px; }
