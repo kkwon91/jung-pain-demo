@@ -10,6 +10,11 @@
   var EDIT = params.get('edit') === '1' || location.hash === '#edit';
   var isAdmin = false;
   try { isAdmin = sessionStorage.getItem(SESSION) === '1' && sessionStorage.getItem(ROLE) !== 'editor'; } catch (e) {}
+  var OPS = window.JP || null;
+  if (OPS && EDIT) try { if (parent !== window && parent.JP) OPS = parent.JP; } catch (e) {}
+  var BAKE = window.JP_BAKE || null;
+  var PV = !!OPS && params.get('pv') === '1' && !!OPS.token();
+  if (OPS) isAdmin = !!OPS.token() && OPS.role() !== 'editor';
   function load() { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } }
   function save(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); return true; } catch (e) { return false; } }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -58,7 +63,7 @@
     var top = (h + 6 > below && r.top > h + 12) ? r.top - h - 6 : r.bottom + 6;
     pop.style.top = top + window.scrollY + 'px';
   }
-  if (!EDIT) {
+  if (!EDIT && !BAKE) {
     $$(CHIP).forEach(function (c) {
       if (c.closest('a')) return;
       c.setAttribute('tabindex', '0'); c.setAttribute('role', 'button');
@@ -103,7 +108,7 @@
       if (navigator.clipboard) navigator.clipboard.writeText(t).then(done, done); else done();
     });
   });
-  var d = load();
+  var d = {};
   var ORDER = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
   function weekGroups(h, names, sep) {
     var N = names || ['월', '화', '수', '목', '금', '토'], g = [];
@@ -118,10 +123,26 @@
   function sayTime(t) { var p = t.split(':'), h = +p[0], m = +p[1]; return (h < 12 ? '오전 ' : '오후 ') + (h > 12 ? h - 12 : h) + '시' + (m ? ' ' + m + '분' : ''); }
   function patchLd(fn) {
     $$('script[type="application/ld+json"]').forEach(function (s) {
-      try { var j = JSON.parse(s.textContent); (j['@graph'] || [j]).forEach(fn); s.textContent = JSON.stringify(j); } catch (e) {}
+      try { var j = JSON.parse(s.textContent); (j['@graph'] || [j]).forEach(fn); s.textContent = JSON.stringify(j).replace(/</g, '\\u003c'); } catch (e) {}
     });
   }
-  var changedHours = d.hours && Object.keys(d.hours).length;
+  var HAD = (document.documentElement.getAttribute('data-had') || '').split(' ').filter(Boolean);
+  function withFirst(v) {
+    if (!HAD.length) return Promise.resolve(v);
+    return fetch(BASE + '/assets/first.json').then(function (r) { return r.json(); }).then(function (f) {
+      v = JSON.parse(JSON.stringify(v));
+      HAD.forEach(function (k) {
+        if (k === 'posts') v.posts = v.posts || [];
+        else if (k === 'hero') v.hero = v.hero && v.hero.photo ? Object.assign({ order: f.hero.order }, v.hero) : Object.assign({}, f.hero, v.hero && v.hero.order ? { order: v.hero.order } : null);
+        else if (k === 'footer' || k === 'lists') v[k] = Object.assign({}, f[k], v[k]);
+        else if (v[k] == null) v[k] = f[k];
+      });
+      return v;
+    });
+  }
+  function applyAll(v) {
+  d = v;
+  var changedHours = d.hours && Object.keys(d.hours).length && (!OPS || $$('[data-bind="hours"]').length === 0 || $$('[data-bind="hours"] [data-day]').some(function (r) { var k = r.getAttribute('data-day'); return d.hours[k] != null && d.hours[k] !== r.getAttribute('data-v'); }));
   if (changedHours) {
     var h = d.hours, lang = document.documentElement.lang.slice(0, 2), ko = lang === 'ko';
     var CLOSED = { en: 'Closed', zh: '休诊', ja: '休診' }, LAST = { en: '{n} minutes before closing', zh: '门诊结束前{n}分钟', ja: '診療終了の{n}分前' };
@@ -131,8 +152,9 @@
     $$('[data-bind="hours"] [data-day]').forEach(function (row) {
       var k = row.getAttribute('data-day'), v = h[k];
       if (v == null || d.hours[k] === row.getAttribute('data-v')) return;
-      if (!v) { row.hidden = true; return; }
-      var dd = row.querySelector('dd'); if (dd) dd.textContent = v;
+      row.hidden = !v;
+      if (BAKE) row.setAttribute('data-v', d.hours[k]);
+      var dd = row.querySelector('dd'); if (v && dd) dd.textContent = v;
     });
     var opt = function (el) { var n = el.getAttribute('data-days'); return { names: n ? n.split(',') : null, sep: el.getAttribute('data-sep') }; };
     $$('[data-bind="hours-line"]').forEach(function (el) {
@@ -168,9 +190,10 @@
       o.openingHoursSpecification = out;
     });
   }
+  if (OPS || BAKE) $$('.hours__more, .hours__note').forEach(function (x) { x.remove(); });
   if ((d.hoursMore && d.hoursMore.length) || d.hoursNote) $$('html[lang="ko"] [data-bind="hours"]').forEach(function (dl) {
     (d.hoursMore || []).forEach(function (r) {
-      dl.insertAdjacentHTML('beforeend', '<div class="ex"><dt>' + esc(r.label) + '</dt><dd>' + esc([r.day, r.time].filter(Boolean).join(' ')) + (r.note ? ' <small>' + esc(r.note) + '</small>' : '') + '</dd></div>');
+      dl.insertAdjacentHTML('beforeend', '<div class="ex hours__more"><dt>' + esc(r.label) + '</dt><dd>' + esc([r.day, r.time].filter(Boolean).join(' ')) + (r.note ? ' <small>' + esc(r.note) + '</small>' : '') + '</dd></div>');
     });
     if (d.hoursNote) dl.insertAdjacentHTML('afterend', '<p class="hours__note">' + esc(d.hoursNote) + '</p>');
   });
@@ -192,14 +215,14 @@
   var strips = live.filter(function (p) { return p.kind === 'strip'; });
   var koPage = document.documentElement.lang === 'ko';
   if (!koPage) strips = strips.filter(function (p) { return p.en; });
-  if (strips.length) $$('[data-bind="closure"]').forEach(function (el) {
+  if (strips.length && !BAKE) $$('[data-bind="closure"]').forEach(function (el) {
     el.innerHTML = strips.map(function (p) { return '<div class="wrap">' + (koPage ? '<b>' + esc(p.title) + '</b> ' + esc(p.text) : '<span lang="en">' + esc(p.en) + '</span>') + '</div>'; }).join(''); el.hidden = false;
   });
-  function photoOf(id) { return (d.photos || []).filter(function (x) { return x.id === id; })[0]; }
+  function photoOf(id) { if (OPS && OPS.photoUrl(id)) return { data: OPS.photoUrl(id) }; return (d.photos || []).filter(function (x) { return x.id === id; })[0]; }
   function siteLink(u) { return /^\/(?!\/)/.test(u || '') ? BASE + u : /^https:\/\//.test(u || '') ? u : ''; }
   var closed = {}; try { closed = JSON.parse(localStorage.getItem('jungpain.pop') || '{}'); } catch (e) {}
   var banners = live.filter(function (p) { return p.kind === 'photo' && photoOf(p.photo) && closed[p.id] !== today; }).slice(0, 3);
-  if (PAGE === '/' && !EDIT && banners.length) (function () {
+  if (PAGE === '/' && !EDIT && !BAKE && banners.length) (function () {
     var box = document.createElement('div'), at = 0;
     box.className = 'popup'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', '병원 안내');
     var draw = function () {
@@ -215,18 +238,23 @@
       box.remove();
     });
   })();
-  if (d.hero && d.hero.photo && photoOf(d.hero.photo)) $$('[data-photo="hero"]').forEach(function (fig) {
+  var hp = d.hero && (d.hero.photo ? photoOf(d.hero.photo) : d.hero.photo0);
+  if (hp) $$('[data-photo="hero"]').forEach(function (fig) {
     var i = fig.querySelector('img'), c = fig.querySelector('figcaption');
-    i.src = photoOf(d.hero.photo).data; i.alt = d.hero.alt || ''; i.removeAttribute('width'); i.removeAttribute('height');
+    i.src = hp.data; i.alt = d.hero.alt || ''; i.removeAttribute('width'); i.removeAttribute('height');
     if (c) { c.textContent = d.hero.cap || ''; c.hidden = !d.hero.cap; }
   });
   if (d.hero && d.hero.order) $$('.hero__pick').forEach(function (ul) {
     d.hero.order.forEach(function (n) { var li = ul.querySelector('[data-pick="' + n + '"]'); if (li) ul.appendChild(li); });
   });
-  if (d.texts) {
+  if (d.texts || PV || EDIT) {
     $$('[data-edit]').forEach(function (el) {
-      var k = el.getAttribute('data-edit');
-      if (d.texts[k] != null) { el._first = cleanEdit(el); el.innerHTML = safeHtml(d.texts[k]); el.classList.add('is-changed'); }
+      var k = el.getAttribute('data-edit'), t0 = el.getAttribute('data-first'), v = d.texts && d.texts[k] != null ? d.texts[k] : t0;
+      if (t0 != null) el._first = t0;
+      if (v == null) return;
+      if (t0 == null) el._first = cleanEdit(el);
+      if (BAKE) el.setAttribute('data-first', el._first);
+      el.innerHTML = safeHtml(v); el.classList.toggle('is-changed', v !== el._first);
     });
   }
   if (d.lists) $$('[data-list]').forEach(function (ul) {
@@ -272,8 +300,8 @@
   }
   var pub = (d.posts || []).filter(function (p) { return p.pub; }).map(function (p) { return p.pub; });
   $$('[data-bind="posts"]').forEach(function (box) {
-    if (!pub.length) return;
     var list = box.querySelector('.faq');
+    if (!pub.length) { if (HAD.indexOf('posts') >= 0 && d.posts) { list.textContent = ''; box.hidden = true; } return; }
     list.innerHTML = pub.map(function (p) {
       return '<div class="faq__item"><h3>' + esc(p.q) + '</h3><p>' + esc(p.a) + '</p><p class="small">원장 승인 ' + esc((p.at || '').slice(0, 10)) + '</p></div>';
     }).join('');
@@ -290,39 +318,92 @@
       if (o['@type'] === 'FAQPage') o.mainEntity.forEach(function (q) { if (ans[q.name]) q.acceptedAnswer.text = ans[q.name]; });
     });
   }
-  if (EDIT) {
-    if (!isAdmin) {
-      var note = document.createElement('div');
-      note.className = 'pv'; note.innerHTML = '<div class="wrap">문구 수정은 관리자에 들어간 뒤에 열립니다. <a href="' + BASE + '/admin/">관리자</a></div>';
-      document.body.insertBefore(note, document.body.firstChild);
-    } else {
+  }
+  if (BAKE) { applyAll(BAKE); document.documentElement.setAttribute('data-had', ['bio', 'nonpay', 'hero', 'footer', 'posts', 'lists'].filter(function (k) { return BAKE[k]; }).join(' ')); document.documentElement.setAttribute('data-baked', '1'); return; }
+  if (!OPS) { applyAll(load()); if (EDIT) openEdit(); }
+  else if (EDIT || PV) {
+    if (EDIT && !isAdmin) openEdit();
+    else OPS.load().then(withFirst).then(function (v) { applyAll(v); if (EDIT) openEdit(); else { bar('저장한 내용 미리보기입니다. 진료시간과 팝업은 이미 홈페이지에 보이고, 나머지는 담당자가 확인한 뒤 반영합니다.'); keepPv(); } }, function () { bar('저장한 내용을 불러오지 못했습니다. 관리자에 다시 들어간 뒤 열어 주세요. <a href="' + BASE + '/admin/">관리자</a>'); });
+  } else if (window.fetch) OPS.live().then(function (r) {
+    if (r && r.ok) { var h = r.hours || {}, p = r.popup || {}; applyAll({ hours: h.hours, hoursMore: h.hoursMore, hoursNote: h.hoursNote, popups: p.popups }); return; }
+    if (r && r.err === 'closed') return OPS.status().then(closeSite);
+  }).catch(function () {});
+  function keepPv() {
+    $$('a[href^="/"]').forEach(function (a) {
+      var h = a.getAttribute('href'), i = h.indexOf('#');
+      if (h.indexOf(BASE + '/admin') === 0 || h.indexOf(BASE + '/assets') === 0 || h.indexOf('?') > 0) return;
+      a.setAttribute('href', (i < 0 ? h : h.slice(0, i)) + '?pv=1' + (i < 0 ? '' : h.slice(i)));
+    });
+  }
+  function bar(html) {
+    var n = document.createElement('div');
+    n.className = 'pv'; n.innerHTML = '<div class="wrap">' + html + '</div>';
+    document.body.insertBefore(n, document.body.firstChild);
+  }
+  function closeSite(r) {
+    if (!r || !r.ok || (r.status !== 'suspended' && r.status !== 'terminated')) return;
+    var tel = document.querySelector('a[href^="tel:"]'), n = document.createElement('div');
+    n.className = 'shut'; n.setAttribute('role', 'dialog'); n.setAttribute('aria-label', '안내');
+    n.innerHTML = r.status === 'terminated' ? '<p>운영이 끝난 홈페이지입니다.</p>' : '<p>홈페이지를 잠시 멈췄습니다.<br>문의는 전화로 해 주세요.</p>' + (tel ? '<p><a href="' + esc(tel.getAttribute('href')) + '">' + esc(tel.getAttribute('href').slice(4).replace(/^(02|0\d{2})(\d{3,4})(\d{4})$/, '$1-$2-$3')) + '</a></p>' : '');
+    document.body.textContent = ''; document.body.appendChild(n);
+  }
+  function openEdit() {
+    if (!isAdmin) bar(OPS && OPS.token() ? '문구 수정은 관리자 계정으로만 할 수 있습니다.' : '문구 수정은 관리자에 들어간 뒤에 열립니다. <a href="' + BASE + '/admin/">관리자</a>');
+    else {
       var rs = document.createElement('script'); rs.src = BASE + '/assets/rules.js'; rs.onload = startEdit; document.head.appendChild(rs);
     }
   }
   function startEdit() {
     document.body.classList.add('is-edit');
-    var warn = function (t) { try { parent.postMessage({ type: 'jungpain-block', text: t }, location.origin); } catch (e) {} };
+    var tell = function (m) { [parent, window.opener].forEach(function (w) { try { if (w && w !== window) w.postMessage(m, location.origin); } catch (e) {} }); };
+    var warn = function (t) { tell({ type: 'jungpain-block', text: t }); };
+    if (OPS) {
+      window.JP_SYNC = function () {
+        var T = OPS.get().texts || {};
+        $$('[data-edit]').forEach(function (el) {
+          var now = cleanEdit(el), v = T[el.getAttribute('data-edit')];
+          if (el === document.activeElement && now !== el._before) return;
+          if (v == null) v = el._first;
+          if (v == null || v === now) return;
+          if (el._first == null) el._first = now;
+          el.innerHTML = safeHtml(v); el._before = cleanEdit(el); el.classList.toggle('is-changed', v !== el._first);
+        });
+      };
+      if (OPS === window.JP) OPS.on.merged = window.JP_SYNC;
+    }
     $$('[data-edit]').forEach(function (el) {
       el.setAttribute('contenteditable', 'true');
       el.setAttribute('spellcheck', 'false');
-      var before = cleanEdit(el), raw = el.innerHTML;
-      el.addEventListener('focus', function () { before = cleanEdit(el); raw = el.innerHTML; });
+      var raw = el.innerHTML; el._before = cleanEdit(el);
+      el.addEventListener('focus', function () { el._before = cleanEdit(el); raw = el.innerHTML; });
       el.addEventListener('blur', function () {
-        var html = cleanEdit(el);
+        var html = cleanEdit(el), before = el._before;
         if (html === before) return;
         var back = function (t) { el.innerHTML = raw; warn(t); };
         if (!el.textContent.trim()) { back('빈칸으로 둘 수 없어 고치기 전 글로 돌려놓았습니다.'); return; }
         var bad = window.JP_RULES(el.textContent);
         if (bad.length) { back('저장하지 않았습니다. 의료광고에 쓸 수 없는 말: ‘' + bad[0].word + '’'); return; }
-        var dd = load(); dd.texts = dd.texts || {}; dd.log = dd.log || [];
+        var dd = OPS ? OPS.get() : load(); dd.texts = dd.texts || {}; dd.log = dd.log || [];
         var k = el.getAttribute('data-edit');
         var prev = dd.texts[k] != null ? dd.texts[k] : null, first = el._first != null ? el._first : before;
         el._first = first;
         if (html === first) { delete dd.texts[k]; html = null; } else dd.texts[k] = html;
-        dd.log.unshift({ t: new Date().toISOString(), what: '문구 수정 · ' + k, page: location.pathname, before: prev, after: html, field: 'texts', key: k, by: '관리자' });
+        dd.log.unshift({ t: new Date().toISOString(), what: '문구 수정 · ' + k, page: location.pathname, before: prev, after: html, field: 'texts', key: k, by: (OPS && OPS.who()) || '관리자' });
+        var ok = function () { el.classList.toggle('is-changed', html != null); tell({ type: 'jungpain-edit', key: k }); };
+        if (OPS) {
+          OPS.save(dd);
+          OPS.saved().then(function (why) {
+            if (!why) { ok(); return; }
+            if (why !== 'login' && why !== 'fail') {
+              if (OPS === window.JP) { back(why === 'conflict' ? '다른 창에서 먼저 저장한 내용이 있어, 방금 고치신 것은 저장하지 못했습니다. 다시 고쳐 주세요.' : '저장하지 못했습니다. 글이 너무 길거나 서버가 받지 않는 글입니다.'); el._before = cleanEdit(el); window.JP_SYNC(); }
+              return;
+            }
+            warn(why === 'login' ? '로그인이 풀렸습니다. 관리자에 다시 들어오시면 이어서 저장합니다.' : '아직 저장하지 못했습니다. 인터넷이 이어지면 저절로 다시 보내니 이 창을 닫지 말아 주세요.');
+          });
+          return;
+        }
         if (!save(dd)) { back('저장하지 못했습니다. 저장할 자리가 모자랍니다.'); return; }
-        el.classList.toggle('is-changed', html != null);
-        try { parent.postMessage({ type: 'jungpain-edit', key: k }, location.origin); } catch (e) {}
+        ok();
       });
     });
     $$('a').forEach(function (a) {
@@ -342,9 +423,19 @@
       if (!name || !phone || !text) { say('이름, 연락처, 문의 내용을 모두 적어 주세요.'); return; }
       if (!/^[0-9\-\s+]{8,20}$/.test(phone)) { say('연락처는 숫자와 - 만 적어 주세요.'); return; }
       if (!f.agree.checked) { say('[필수] 개인정보 수집·이용에 동의해 주세요. 동의하지 않으시면 전화로 물어봐 주세요.'); return; }
+      var ta = document.querySelector('a[href^="tel:"]'), sorry = '문의를 남기지 못했습니다. ' + (ta ? ta.getAttribute('href').slice(4).replace(/^(02|0\d{2})(\d{3,4})(\d{4})$/, '$1-$2-$3') + '로 ' : '') + '전화해 주세요.';
+      if (OPS) {
+        var dg = phone.replace(/\D/g, ''), b = f.querySelector('button[type="submit"], button:not([type])');
+        if (dg.length < 9 || dg.length > 12) { say('연락처를 다시 확인해 주세요.'); return; }
+        if (b) b.disabled = true; say('보내는 중입니다.');
+        var sig = JSON.stringify([name, dg, text, !!(f.agreeHealth && f.agreeHealth.checked)]); if (!f._rid || f._sig !== sig) { f._rid = OPS.rid(); f._sig = sig; }
+        OPS.post({ a: 'inq', data: { rid: f._rid, name: name.slice(0, 20), phone: dg, kind: 'consult', msg: text.slice(0, 500), health: !!(f.agreeHealth && f.agreeHealth.checked), page: PAGE, src: visitSrc(), utm: { utm_content: refLink() } } })
+          .then(function (r) { if (!r || !r.ok) throw new Error((r && r.err) || 'fail'); f._rid = ''; f.reset(); say('문의를 받았습니다. 진료시간에 전화드립니다.'); }).catch(function () { say(sorry); }).then(function () { if (b) b.disabled = false; });
+        return;
+      }
       var dd = load(); dd.inquiries = dd.inquiries || [];
       dd.inquiries.unshift({ id: 'q' + Date.now(), t: new Date().toISOString(), name: name.slice(0, 20), phone: phone.slice(0, 20), msg: text.slice(0, 500), health: !!(f.agreeHealth && f.agreeHealth.checked), page: PAGE, src: visitSrc(), link: refLink(), status: '신규', memos: [] });
-      if (!save(dd)) { var ta = document.querySelector('a[href^="tel:"]'); say('문의를 남기지 못했습니다. ' + (ta ? ta.getAttribute('href').slice(4).replace(/^(02|0\d{2})(\d{3,4})(\d{4})$/, '$1-$2-$3') + '로 ' : '') + '전화해 주세요.'); return; }
+      if (!save(dd)) { say(sorry); return; }
       f.reset(); say('문의를 받았습니다. 진료시간에 전화드립니다.');
     });
   });
@@ -368,7 +459,29 @@
   }
   var staff = false; try { staff = localStorage.getItem('jungpain.staff') === '1'; } catch (e) {}
   if (code) { try { localStorage.setItem('jungpain.ref', JSON.stringify({ l: code, t: Date.now() })); } catch (e) {} }
-  if (!staff && !EDIT && window.top === window.self) {
+  var WHERE = [['.topline', '맨 위 줄'], ['.hd', '머리글'], ['.hero', '첫 화면'], ['.hfacts', '진료시간·전화 띠'], ['.act', '휴대폰 아래 줄'], ['.ft', '바닥글']];
+  var whereOf = function (a) { return (WHERE.filter(function (w) { return a.closest(w[0]); })[0] || ['', '본문'])[1]; };
+  if (OPS && !staff && !EDIT && !PV && window.top === window.self && !/bot|crawl|spider|slurp|lighthouse|preview/i.test(navigator.userAgent)) (function () {
+    var sid = sget('jungpain.sid'); if (!sid) { sid = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); sset('jungpain.sid', sid); }
+    var list = [], timer = 0, dev = window.matchMedia && window.matchMedia('(max-width: 767px)').matches ? 'm' : 'p';
+    var flush = function () {
+      clearTimeout(timer); timer = 0; if (!list.length) return;
+      var body = JSON.stringify({ a: 'ev', site: OPS.site, events: list.splice(0) });
+      try { if (navigator.sendBeacon && navigator.sendBeacon(OPS.url, new Blob([body], { type: 'text/plain;charset=utf-8' }))) return; } catch (e) {}
+      try { fetch(OPS.url, { method: 'POST', body: body, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, credentials: 'omit', keepalive: true }).catch(function () {}); } catch (e) {}
+    };
+    var push = function (e, x, more) { var o = { t: new Date().toISOString(), e: e, s: sid, p: PAGE, x: x || {} }; if (more) { o.src = more.src; o.c = more.c; } list.push(o); if (!timer) timer = setTimeout(flush, 3000); };
+    if (!sget('jungpain.visit')) { sset('jungpain.visit', '1'); push('start', { d: dev }, { src: visitSrc(), c: code }); }
+    push('pv', { d: dev });
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('[data-track]'), k = a && a.getAttribute('data-track');
+      if (k === 'tel') push('call', { w: whereOf(a), d: dev }); else if (k === 'map') push('map', { d: dev }); else return;
+      flush();
+    });
+    window.addEventListener('pagehide', flush);
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') flush(); });
+  })();
+  if (!OPS && !staff && !EDIT && window.top === window.self) {
     var s; try { s = JSON.parse(localStorage.getItem(STATS) || '{}'); } catch (e) { s = {}; }
     var day = kstDay(), t = s[day] = s[day] || {};
     var add = function (o, k, m) { if (m) { o[k] = o[k] || {}; o[k][m] = (o[k][m] || 0) + 1; } else o[k] = (o[k] || 0) + 1; };
@@ -379,13 +492,12 @@
     }
     var put = function () { try { localStorage.setItem(STATS, JSON.stringify(s)); } catch (e) {} };
     put();
-    var WHERE = [['.topline', '맨 위 줄'], ['.hd', '머리글'], ['.hero', '첫 화면'], ['.hfacts', '진료시간·전화 띠'], ['.act', '휴대폰 아래 줄'], ['.ft', '바닥글']];
     document.addEventListener('click', function (e) {
       var a = e.target.closest && e.target.closest('[data-track]');
       if (!a) return;
       var k = a.getAttribute('data-track'); if (k !== 'tel' && k !== 'map') return;
       add(t, k);
-      if (k === 'tel') add(t, 'pos', (WHERE.filter(function (w) { return a.closest(w[0]); })[0] || ['', '본문'])[1]);
+      if (k === 'tel') add(t, 'pos', whereOf(a));
       put();
     });
   }

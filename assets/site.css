@@ -65,6 +65,8 @@ html:lang(ja) body, html:lang(zh) body { word-break: normal; line-break: strict;
 .pv { background: var(--soft); border-bottom: 1px solid var(--line); font-size: 13.5px; color: var(--sub); }
 .pv .wrap { padding-top: 6px; padding-bottom: 6px; }
 .pv a { color: var(--ink); font-weight: 600; }
+.shut { min-height: 100vh; display: grid; place-content: center; gap: 12px; text-align: center; padding: 24px; font-size: 18px; }
+.shut a { font-weight: 600; text-decoration: underline; }
 .pv__chip { vertical-align: 0; color: #B42318; border: 1px solid #D92D20; border-radius: 4px; padding: 0 5px; font-weight: 600; background: #fff; }
 .topline { border-bottom: 1px solid var(--line); font-size: 14.5px; background: #fff; }
 .topline__in { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 22px; padding-top: 8px; padding-bottom: 8px; }
