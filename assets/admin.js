@@ -633,7 +633,7 @@
     const catOf = (r) => r.cat || (/증명|진단서|소견서|확인서|사본|영상 복사/.test(r.item) ? '제증명수수료' : '행위료');
     const inp = (k, v, ph, w) => '<input data-k="' + k + '" value="' + esc(v || '') + '" maxlength="60" aria-label="' + ph + '" placeholder="' + ph + '"' + (w ? ' style="min-width:' + w + 'px"' : '') + (k === 'date' ? ' type="date"' : '') + '>';
     const tr = (r) => '<tr><td class="num"></td><td>' + inp('item', r.item, '항목', 160) + '</td><td><select data-k="cat" aria-label="분류">' + CAT.map((c) => '<option' + (c === catOf(r) ? ' selected' : '') + '>' + c + '</option>').join('') + '</select></td><td>' + inp('unit', r.unit, '구분', 56) + '</td><td>' + inp('price', r.price, '예: 50,000원', 106) + '</td><td>' + inp('note', r.note, '비고', 130) + '</td><td>' + inp('date', r.date, '기준일', 126) + '</td><td><input type="checkbox" data-k="pub" aria-label="공개"' + (r.pub === false ? '' : ' checked') + '></td><td><button type="button" class="a-x" data-rm>빼기</button></td></tr>';
-    shell('nonpay', '비급여', '홈페이지 ‘비용 안내’ 표에 보입니다. 금액을 비워 두면 ‘금액 알려 주세요’로 나오고, 공개를 끄면 표에서 빠집니다.',
+    shell('nonpay', '비급여', '홈페이지 맨 아래 ‘비급여 비용 안내’ 표에 보입니다. 금액을 고치면 기준일이 오늘로 바뀌고, 가장 늦은 기준일이 표 위에 나옵니다. 금액을 비워 두면 ‘금액 알려 주세요’로 나오고, 공개를 끄면 표에서 빠집니다.',
       '<div id="ntab"></div><div data-dirty>' + table(['번호', '항목', '분류', '구분', '금액', '비고', '기준일', '공개', '관리'], rows.map(tr).join(''), 'a-np') + '</div><p class="a-row a-save">' + btn('저장', 'id="nsave"') + btn('줄 더하기', 'id="nadd"', 1) + siteA('/cost/', '홈페이지에서 보기') + '</p><p class="a-note">실손보험으로 얼마를 돌려받는다는 글은 넣지 않습니다.</p>');
     const tb = $('.a-np tbody'), cat = (r) => $('[data-k=cat]', r).value;
     const show = () => {
@@ -657,7 +657,11 @@
       if (after.some((o) => !o.item)) { toast('항목 이름이 빈 줄이 있습니다. 이름을 적거나 줄을 빼 주세요.'); return; }
       const bad = after.find((o) => won(o.price) == null);
       if (bad) { toast('‘' + bad.item + '’ 금액을 50,000원 또는 50,000원~80,000원 처럼 적어 주세요.'); return; }
-      after.forEach((o) => { o.price = won(o.price); });
+      after.forEach((o) => {
+        o.price = won(o.price);
+        const a = rows.find((q) => q.item === o.item);
+        if (a && (a.date || '') === o.date && ['price', 'unit', 'note'].some((k) => (a[k] || '') !== o[k])) o.date = kstDay();
+      });
       const go1 = () => { const r = J(after) === was ? 0 : put('비급여 저장', 'nonpay', null, after); if (r !== false) { nonpayView(); say(r); } };
       if (!after.some((o) => o.pub)) confirmBox('홈페이지에 보일 항목이 하나도 없습니다.\n비급여 금액은 환자가 볼 수 있게 알려야 합니다. 그래도 저장할까요?', go1); else go1();
     };

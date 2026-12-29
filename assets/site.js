@@ -295,10 +295,12 @@
     $$('[data-bind="nonpay"] tbody').forEach(function (tb) {
       var doc = tb.parentNode.hasAttribute('data-doc');
       tb.innerHTML = d.nonpay.filter(function (r) { return r.pub !== false && doc === (r.cat ? r.cat === '제증명수수료' : /증명|진단서|소견서|확인서|사본|영상 복사/.test(r.item)); }).map(function (r) {
-        var note = [esc(r.unit), esc(r.note), r.date ? esc(r.date.replace(/-/g, '.')) + ' 기준' : ''].filter(Boolean).join(' · ');
+        var note = [esc(r.unit), esc(r.note)].filter(Boolean).join(' · ');
         return '<tr><th scope="row">' + esc(r.item).replace(/·/g, '·<wbr>').replace(/\(/g, '<wbr>(') + (note ? ' <span class="np__note">' + note + '</span>' : '') + '</th><td class="num">' + (r.price ? esc(r.price).replace(/^(.+~)/, '<span class="nw">$1</span><wbr>') : '<span class="pending">금액 알려 주세요</span>') + '</td></tr>';
       }).join('') || '<tr><td colspan="2">지금 올린 비급여 항목이 없습니다.</td></tr>';
     });
+    var asof = d.nonpay.filter(function (r) { return r.pub !== false && /^\d{4}-\d\d-\d\d$/.test(r.date || ''); }).map(function (r) { return r.date; }).sort().pop();
+    if (asof) $$('[data-bind="nonpay-date"]').forEach(function (e) { e.textContent = asof.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, '$1년 $2월 $3일') + ' 기준'; });
   }
   var pub = (d.posts || []).filter(function (p) { return p.pub; }).map(function (p) { return p.pub; });
   $$('[data-bind="posts"]').forEach(function (box) {
