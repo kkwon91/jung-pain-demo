@@ -276,7 +276,6 @@
       var box = ul.closest('.bio__group'); if (box) box.hidden = !items.length;
     });
     var many = function (g) { return d.bio.filter(function (b) { return b.g === g; }).length; }, kr = many('kr'), intl = many('intl');
-    $$('[data-bind="societies"]').forEach(function (el) { el.hidden = !(kr + intl); el.firstElementChild.textContent = (!intl ? '국내' : !kr ? '국외' : '국내외') + ' 학회 ' + (kr + intl) + '곳'; });
     if (!kr || !intl) $$('[data-bind="doc-lead"]').forEach(function (el) { el.textContent = el.getAttribute('data-changed'); });
     if (!d.bio.length) $$('[data-bind="bios"]').forEach(function (el) { el.hidden = true; });
     $$('[data-bio]').forEach(function (li) {
@@ -504,8 +503,5 @@
       if (k === 'tel') add(t, 'pos', whereOf(a));
       put();
     });
-  }
-  if (window.matchMedia && window.matchMedia('(max-width: 767px)').matches) {
-    Array.prototype.forEach.call(document.querySelectorAll('.hfaq details'), function (d, i) { if (i > 0) d.open = false; });
   }
 })();
