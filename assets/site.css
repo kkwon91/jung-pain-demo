@@ -154,6 +154,7 @@ main { display: block; }
 .split__photo--small { max-width: 360px; justify-self: end; }
 .split__photo--small img { aspect-ratio: 4 / 3; }
 figure.split__photo.split__photo--whole img { aspect-ratio: auto; height: auto; object-fit: contain; }  
+figure.split__photo img.is-square { aspect-ratio: 1; }  
 figure.split__photo img.is-keep { aspect-ratio: 4 / 5; }  
 @media (min-width: 981px) { .split:has(img.is-keep) { align-items: center; } }  
 .parkmap { display: block; width: 100%; height: auto; }
@@ -188,7 +189,7 @@ figcaption { font-size: 14px; color: var(--sub); margin-top: 8px; }
 .linklist b { font-size: 18px; }
 .linklist b small { font-size: 15px; font-weight: 500; color: var(--sub); }
 .linklist a > b:only-child { grid-column: 1 / 3; }  
-.linklist + p, .checks + p { margin-top: 16px; }
+.linklist + p, .checks + p, .ways2 + p { margin-top: 16px; }
 .linklist a > span, .linklist li > div > span { color: var(--sub); font-size: 16px; }
 .linklist--2 { display: grid; grid-template-columns: 1fr 1fr; column-gap: 56px; }  
 .linklist--plain li > div { grid-template-columns: minmax(150px, 34%) 1fr; }
@@ -303,8 +304,15 @@ body[data-page="/"] .topline { display: none; }
 .steps__n { display: block; font-size: 14px; font-weight: 700; color: var(--accent); }
 .steps b { display: block; font-size: 17px; }
 .steps li > span:last-child { display: block; font-size: 14.5px; color: var(--sub); line-height: 1.5; }
+.steps--rows { grid-template-columns: 1fr; margin-top: 0; border-top-color: var(--ink); }
+.steps.steps--rows li { display: grid; grid-template-columns: 14px minmax(150px, 34%) 1fr; gap: 2px 10px; align-items: baseline; padding: 15px 2px; border-left: 0; border-top: 0; border-bottom: 1px solid var(--line2); }
+.steps--rows b { font-size: 18px; }
+.steps.steps--rows li > span:last-child { font-size: 16px; }
 .caution li { padding: 14px 0 14px 22px; border-bottom: 1px solid var(--line); position: relative; font-size: 17px; }
 .caution li::before { content: ""; position: absolute; left: 2px; top: 25px; width: 8px; height: 2px; background: var(--ink); }
+.caution--num { counter-reset: n; }
+.caution--num li { padding-left: 26px; }
+.caution--num li::before { counter-increment: n; content: counter(n); top: 14px; width: auto; height: auto; background: none; font-size: 14px; font-weight: 700; line-height: 2.06; color: var(--accent); }
 .majors { display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px; }
 .majors li { display: flex; flex-direction: column; border-top: 2px solid var(--ink); padding-top: 16px; }
 .majors h3 { margin: 0; font-size: 21px; }
@@ -316,6 +324,8 @@ body[data-page="/"] .topline { display: none; }
 .ways { margin: 18px 0; border-top: 1px solid var(--ink); }
 .ways > div { padding: 14px 2px; border-bottom: 1px solid var(--line); }
 .ways dt { font-size: 18px; font-weight: 700; }
+.ways__n { display: inline-block; min-width: 24px; font-size: 14px; color: var(--accent); }
+.ways dt:has(.ways__n) + dd { padding-left: 24px; }  
 .ways dt small { font-size: 15px; font-weight: 500; color: var(--sub); }
 .ways dd { margin: 4px 0 0; }
 .ways dd p + p { margin-top: 8px; }
@@ -493,6 +503,9 @@ body.is-edit [data-edit].is-changed { outline-color: var(--accent); }
   .steps { grid-template-columns: 1fr 1fr; }
   .steps li:nth-child(3) { padding-left: 0; border-left: 0; }
   .steps li:nth-child(n+3) { border-top: 1px solid var(--line); }
+  .steps--rows { grid-template-columns: 1fr; }
+  .steps.steps--rows li { grid-template-columns: 14px 1fr; border-top: 0; padding: 15px 2px; }
+  .steps.steps--rows li > span:last-child { grid-column: 2; font-size: 15px; }
   .linklist a, .linklist li > div, .linklist--plain li > div { grid-template-columns: 1fr auto; }
   .linklist a > span, .linklist li > div > span { grid-column: 1; grid-row: 2; font-size: 15px; }
   .linklist a > b:only-child { grid-column: 1; }
@@ -535,3 +548,4 @@ body.is-edit [data-edit].is-changed { outline-color: var(--accent); }
 .closure > div + div { border-top: 1px solid rgba(255,255,255,.35); }
 @media (max-width: 767px) { .popup { right: 16px; bottom: 84px; } .popup img { max-height: 38vh; } }
 [hidden] { display: none !important; }
+@media (min-width: 600px) and (max-width: 980px) { figure.split__photo img.is-square { max-width: 480px; } }
