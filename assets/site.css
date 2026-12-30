@@ -154,6 +154,7 @@ main { display: block; }
 .split__photo--small { max-width: 360px; justify-self: end; }
 .split__photo--small img { aspect-ratio: 4 / 3; }
 figure.split__photo.split__photo--whole img { aspect-ratio: auto; height: auto; object-fit: contain; }  
+figure.split__photo img.is-scan { aspect-ratio: auto; max-width: 548px; }  
 figure.split__photo img.is-square { aspect-ratio: 1; }  
 figure.split__photo img.is-keep { aspect-ratio: 4 / 5; }  
 @media (min-width: 981px) { .split:has(img.is-keep) { align-items: center; } }  
