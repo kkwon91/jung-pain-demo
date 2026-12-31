@@ -155,6 +155,26 @@ main { display: block; }
 .split__photo--small img { aspect-ratio: 4 / 3; }
 figure.split__photo.split__photo--whole img { aspect-ratio: auto; height: auto; object-fit: contain; }  
 figure.split__photo img.is-scan { aspect-ratio: auto; max-width: 548px; }  
+.ceap { border-top: 1px solid var(--ink); }
+.ceap__t { padding: 14px 2px 12px; font-size: 18px; font-weight: 700; border-bottom: 1px solid var(--line); }
+.ceap li { display: grid; grid-template-columns: 54px 44px 1fr; gap: 0 14px; align-items: center; padding: 7px 2px; border-bottom: 1px solid var(--line); line-height: 1.5; }
+.ceap b { font-size: 16px; }
+@media (max-width: 340px) { .ceap li { grid-template-columns: 48px 40px 1fr; gap: 0 10px; } }
+.ceap svg { display: block; width: 40px; height: 64px; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.ceap .leg { fill: #F3E9E7; stroke: #6B7378; stroke-width: 1.6; }
+.ceap .v1 { stroke: #8C4A78; stroke-width: 1.1; }
+.ceap .v2 { stroke: #46658F; stroke-width: 3.4; }
+.ceap .old { stroke: #6B7378; stroke-width: 1; stroke-dasharray: 2.5 3; }
+.ceap .pg { fill: #A9797A; opacity: .8; }
+.ceap .scar { fill: #EBDAD8; stroke: #7F5657; stroke-width: 1; }
+.ceap .ulc { fill: #B8323A; stroke: #6E2427; stroke-width: 1; }
+.panels { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 18px; }
+.panels p { margin-top: 8px; font-size: 16px; font-weight: 600; line-height: 1.45; padding-left: 20px; }
+.panels b { display: inline-block; width: 20px; margin-left: -20px; font-size: 14px; color: var(--accent); }
+.duo { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.duo p { margin-top: 8px; font-size: 16px; font-weight: 600; line-height: 1.45; }
+figure.split__photo .panels img, figure.split__photo .duo img { aspect-ratio: auto; height: auto; }
+.types__t { margin: 28px 0 10px; font-size: 20px; line-height: 1.45; }
 figure.split__photo img.is-square { aspect-ratio: 1; }  
 figure.split__photo img.is-keep { aspect-ratio: 4 / 5; }  
 @media (min-width: 981px) { .split:has(img.is-keep) { align-items: center; } }  

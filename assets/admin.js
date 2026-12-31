@@ -215,7 +215,7 @@
   window.addEventListener('beforeunload', (e) => { if (dirty || (OPS && OPS.busy())) e.preventDefault(); });
   const SRC = [['naver', '네이버', 0.47], ['google', '구글', 0.16], ['ai', 'AI 답변', 0.06], ['other', '기타(다음·SNS·홍보 링크)', 0.09], ['direct', '직접', 0.22]];
   const srcName = (k) => (SRC.find((x) => x[0] === k) || ['', '모름'])[1];
-  const TOP = [['/', 0.30], ['/pain/back/', 0.14], ['/treat/nerve-block/', 0.11], ['/hours/', 0.10], ['/location/', 0.09], ['/doctor/', 0.07], ['/treat/vein/', 0.06], ['/faq/', 0.05]];
+  const TOP = [['/', 0.30], ['/treatment/', 0.14], ['/treat/nerve-block/', 0.11], ['/hours/', 0.10], ['/location/', 0.09], ['/doctor/', 0.07], ['/treat/vein/', 0.06], ['/faq/', 0.05]];
   const POS = [['휴대폰 아래 줄', 0.46], ['첫 화면', 0.22], ['맨 위 줄', 0.14], ['본문', 0.1], ['바닥글', 0.08]];
   function exampleDays() {
     let seed = 1222; const r = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
@@ -275,7 +275,7 @@
   }
   const ST = ['신규', '연락함', '완료', '스팸'];
   const EXQ = [
-    { id: 'ex1', t: '2026-12-14T01:12:00Z', name: '김○○', phone: '010-****-1234', msg: '허리가 아파서 주사 치료 받고 싶은데 예약해야 하나요?', page: '/pain/back/', src: 'naver', status: '연락함', memos: [{ t: '2026-12-14T02:00:00Z', by: '관리자', text: '통화함, 다음 날 오전 방문' }], example: true },
+    { id: 'ex1', t: '2026-12-14T01:12:00Z', name: '김○○', phone: '010-****-1234', msg: '허리가 아파서 주사 치료 받고 싶은데 예약해야 하나요?', page: '/treat/nerve-block/', src: 'naver', status: '연락함', memos: [{ t: '2026-12-14T02:00:00Z', by: '관리자', text: '통화함, 다음 날 오전 방문' }], example: true },
     { id: 'ex2', t: '2026-12-13T07:40:00Z', name: '이○○', phone: '010-****-5678', msg: '어깨 체외충격파 비용이 궁금합니다.', page: '/treat/shockwave/', src: 'ai', status: '완료', memos: [], example: true },
   ];
   const maskName = (n) => String(n || '').slice(0, 1) + '○○';
